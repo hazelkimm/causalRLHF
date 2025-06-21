@@ -28,12 +28,12 @@
 
 ## 🛠️ How to Use
 
-1. **내용 교정 데이터셋 생성**: gpt_fixing_contet.py
+1. **내용 교정 데이터셋 생성**: gpt_fixing_content.py
 
 2. **길이 교정 데이터셋 생성**: gpt_fixing_length.py
  
 3. **데이터 파일 변환 및 전처리**: file.py
 
-4. **통계 분석 실행**: stat.py
+4. **통계 분석 실행**: stat/stat.py
  
 
