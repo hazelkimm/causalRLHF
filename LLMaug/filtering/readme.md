@@ -9,7 +9,10 @@
         - length-fix: 모델 점수가 0.5 미만인 샘플만 필터링
     - 최종 결과를 `sbert/crossencoder_filtered/filtered_content_fixed.jsonl`,  
       `sbert/crossencoder_filtered/filtered_length_fixed.jsonl`로 저장합니다.
-
+- **crossencoder_eval.py**
+  - crossencoder의 성능 평가 코드
+ 
+    
 ### 실행 방법
 
 1. **CrossEncoder 파인튜닝 및 필터링 일괄 실행**
@@ -17,12 +20,16 @@
     python crossencoder_finetune_and_filter.py
     ```
     - 학습된 모델과 결과 파일이 자동으로 생성됩니다.
-
+      
 2. **주요 결과물**
     - `sbert/crossencoder_finetuned/`: fine-tuned CrossEncoder 모델과 토크나이저
     - `sbert/crossencoder_filtered/filtered_content_fixed.jsonl`
     - `sbert/crossencoder_filtered/filtered_length_fixed.jsonl`
 
+3. **평가 코드**
+   - python crossencoder_eval.py
+
+     
 ### 옵션 및 주의사항
 
 - 입력 데이터 경로(`CONTENT_FIXED_DATA`, `LENGTH_FIXED_DATA`)는 스크립트 상단에서 필요에 따라 수정 가능합니다.
