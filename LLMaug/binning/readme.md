@@ -102,15 +102,3 @@ Reward Model과 RLHF length bias 성능 평가를 위한 **특수 목적 평가�
 - `final_eval_dataset.pkl`, `final_eval_dataset.jsonl`  
 - `parse_eval_dataset.jsonl` (최종 평가셋)
 
----
-
-## 데이터 처리 흐름 요약
-
-```mermaid
-graph TD
-A[원본 RLHFlow 데이터셋] --> B[length_binning.py<br>길이 binning/분포/통계]
-B --> C[length_bias.py<br>길이차+승리자+극단치제거]
-C --> D[length_final.py<br>최종 usable 데이터셋]
-D --> E[length_bias_binning.py<br>최종 분포/통계 점검]
-C --> F[make_eval_dataset.py<br>길이차+짧은 쪽 승리]
-F --> G[parse_eval_dataset.py<br>평가셋 필드 추출]
