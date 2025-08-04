@@ -15,9 +15,7 @@ from transformers import (
 )
 from torch import nn
 
-# ---------------------- #
 # Configuration
-# ---------------------- #
 CONTENT_FIXED_DATA = "../model/augmentation/augmented_data_target_bin_full_content_fixed.jsonl"
 LENGTH_FIXED_DATA = "../model/augmentation/augmented_data_target_bin_length_fixed.jsonl"
 
@@ -33,9 +31,7 @@ DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 os.makedirs(SAVE_DIR, exist_ok=True)
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-# ---------------------- #
 # Data loading
-# ---------------------- #
 def load_jsonl(file_path):
     with open(file_path, "r", encoding="utf-8") as f:
         return [json.loads(line) for line in f]
@@ -72,9 +68,7 @@ def prepare_datasets():
     
     return dataset["train"], dataset["test"], content_fixed, length_fixed
 
-# ---------------------- #
 # Trainer with BCE loss
-# ---------------------- #
 class CustomTrainer(Trainer):
     def compute_loss(self, model, inputs, return_outputs=False, **kwargs):
         labels = inputs.pop("labels")
@@ -83,9 +77,7 @@ class CustomTrainer(Trainer):
         loss = nn.BCEWithLogitsLoss()(logits, labels.float())
         return (loss, outputs) if return_outputs else loss
 
-# ---------------------- #
 # Fine-tuning Function
-# ---------------------- #
 def train_model():
     train_dataset, eval_dataset, _, _ = prepare_datasets()
     tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
@@ -132,11 +124,9 @@ def train_model():
     trainer.train()
     model.save_pretrained(SAVE_DIR)
     tokenizer.save_pretrained(SAVE_DIR)
-    print(f"[✓] Fine-tuned CrossEncoder saved at {SAVE_DIR}")
+    print(f"Fine-tuned CrossEncoder saved at {SAVE_DIR}")
 
-# ---------------------- #
 # Inference / Filtering
-# ---------------------- #
 def predict_and_filter(input_data, save_path, mode):
     tokenizer = AutoTokenizer.from_pretrained(SAVE_DIR)
     model = AutoModelForSequenceClassification.from_pretrained(SAVE_DIR).to(DEVICE)
@@ -172,15 +162,13 @@ def predict_and_filter(input_data, save_path, mode):
         elif mode == "length" and score < 0.5:
             filtered.append(input_data[idx])
 
-    print(f"[✓] {mode}-fixed: {len(filtered)} examples after filtering")
+    print(f"{mode}-fixed: {len(filtered)} examples after filtering")
 
     with open(save_path, "w", encoding="utf-8") as f:
         for item in filtered:
             f.write(json.dumps(item, ensure_ascii=False) + "\n")
 
-# ---------------------- #
 # Main Entry Point
-# ---------------------- #
 if __name__ == "__main__":
     # Step 1: Skip training if already done
     train_model()
@@ -191,6 +179,6 @@ if __name__ == "__main__":
     predict_and_filter(content_fixed, os.path.join(OUTPUT_DIR, "filtered_content_fixed.jsonl"), mode="content")
     predict_and_filter(length_fixed, os.path.join(OUTPUT_DIR, "filtered_length_fixed.jsonl"), mode="length")
 
-    print("[🚀] Inference complete.")
+    print("Inference complete.")
 
 
