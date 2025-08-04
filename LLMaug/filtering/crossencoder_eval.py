@@ -8,18 +8,14 @@ from sklearn.metrics import accuracy_score, precision_recall_fscore_support, roc
 from sklearn.metrics import roc_curve, precision_recall_curve
 import matplotlib.pyplot as plt
 
-# ---------------------- #
 # Configuration
-# ---------------------- #
 CONTENT_FIXED_DATA = "../model/augmentation/augmented_data_target_bin_full_content_fixed.jsonl"
 LENGTH_FIXED_DATA = "../model/augmentation/augmented_data_target_bin_length_fixed.jsonl"
 MODEL_PATH = "crossencoder_finetuned"
 MAX_LENGTH = 512
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
-# ---------------------- #
 # Data loading
-# ---------------------- #
 def load_jsonl(file_path):
     with open(file_path, "r", encoding="utf-8") as f:
         return [json.loads(line) for line in f]
@@ -38,9 +34,7 @@ def get_test_dataset():
     test_pairs = all_pairs[:n_test*2]
     return test_pairs
 
-# ---------------------- #
 # Evaluation
-# ---------------------- #
 def evaluate():
     print("Loading model and tokenizer...")
     tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH)
@@ -68,7 +62,7 @@ def evaluate():
             preds.extend((prob > 0.5).astype(int).tolist())
             probs.extend(prob.tolist())
 
-    # Metric 계산
+    # Metric
     print("\n===== Evaluation Results =====")
     print("Test size:", len(labels))
     acc = accuracy_score(labels, preds)
@@ -87,7 +81,7 @@ def evaluate():
     print("\n[sklearn report]\n")
     print(classification_report(labels, preds, target_names=["length-fixed", "content-fixed"]))
 
-    # ---------- 그래프 저장 ----------
+    # Save graphs
     # ROC curve
     if isinstance(auc, float):
         fpr, tpr, _ = roc_curve(labels, probs)
