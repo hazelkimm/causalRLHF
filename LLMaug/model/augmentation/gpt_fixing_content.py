@@ -1,5 +1,5 @@
 import torch
-from datasets import load_dataset
+from datasets import load_dataset, Dataset
 import pandas as pd
 from transformers import AutoModelForCausalLM, AutoTokenizer
 import openai
@@ -11,6 +11,8 @@ import sys
 from tqdm import tqdm
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
+from binning.length_binning import response_a_bins, response_b_bins, bin_labels, count_tokens, get_bin, get_bin_label, get_target_bin_length, is_in_same_bin, load_and_process_data
+import pickle as pkle
 
 
 # Set up project path for importing custom modules
@@ -19,10 +21,6 @@ PROJECT_ROOT = os.path.abspath(os.path.join(CURRENT_DIR, ".."))
 if PROJECT_ROOT not in sys.path:
     sys.path.append(PROJECT_ROOT)
     
-from binning.length_binning import response_a_bins, response_b_bins, bin_labels, count_tokens, get_bin, get_bin_label, get_target_bin_length, is_in_same_bin, load_and_process_data
-from datasets import Dataset
-import pickle as pkle
-
 DATASET_PATH = os.path.join(CURRENT_DIR, "../..", "binning", "final_dataset.pkl")
 
 with open(os.path.abspath(DATASET_PATH), "rb") as f:
