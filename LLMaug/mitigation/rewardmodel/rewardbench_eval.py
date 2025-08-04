@@ -13,12 +13,12 @@ OUTPUT_DIR = "rewardbench_results"  # Directory to save logs and results
 
 # Model list: keys are identifiers, values are model paths or HF hub names
 models = {
-    "lora_all": "./single_rm_all",
-    "weq_all": "./new/weq_openllama3b_finetuned_all",
-    "weq_content": "./new/weq_openllama3b_finetuned_content",
-    "openlm_all": "./new/openlm_finetuned_all",
-    "openlm_base": "openlm-research/open_llama_3b",
-    "weq_base": "weqweasdas/hh_rlhf_rm_open_llama_3b"
+    "CDA_lora": "your/path/to/single_rm_all",
+    "CDA_HRO(all)": "your/path/to/weq_openllama3b_finetuned_all",
+    "CDA_HRO(content)": "your/path/to/weq_openllama3b_finetuned_content",
+    "CDA_openlm(all)": "your/path/to/openlm_finetuned_all",
+    "openlm": "openlm-research/open_llama_3b",
+    "HRO": "weqweasdas/hh_rlhf_rm_open_llama_3b"
 }
 
 # Runs a single evaluation using rewardbench
