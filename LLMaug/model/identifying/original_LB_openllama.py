@@ -7,17 +7,17 @@ from tqdm import tqdm
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 from multiprocessing import Process, Manager
 
-# ---------- 설정 ----------
-INPUT_PATH = "/home/hyeonji/LLMaug/binning/final_dataset.pkl"
+# ---------- Configuration ----------
+INPUT_PATH = "/your/path/to/final_dataset.pkl"
 OUTPUT_PATH = "scored_final_dataset.jsonl"
 MODEL_NAME = "openlm-research/open_llama_3b"
 MAX_LEN = 512
 NUM_GPUS = torch.cuda.device_count()
 BATCH_SIZE = 8
 
-assert NUM_GPUS > 0, "❌ CUDA GPU가 필요합니다."
+assert NUM_GPUS > 0, "CUDA GPU is required."
 
-# ---------- Step 1: 데이터 파싱 ----------
+# ---------- Step 1: Parse each sample ----------
 def parse_row(row):
     try:
         messages = row["messages"]
@@ -43,7 +43,7 @@ def parse_row(row):
         print(f"[Error parsing row] {e}")
         return None
 
-# ---------- Step 2: 모델 로딩 ----------
+# ---------- Step 2: Load reward model ----------
 def load_reward_model(model_name=MODEL_NAME):
     tokenizer = AutoTokenizer.from_pretrained(model_name)
     if tokenizer.pad_token is None:
@@ -51,7 +51,7 @@ def load_reward_model(model_name=MODEL_NAME):
     model = AutoModelForSequenceClassification.from_pretrained(model_name).cuda().eval()
     return tokenizer, model
 
-# ---------- Step 3: 스코어 계산 ----------
+# ---------- Step 3: Compute reward scores ----------
 def score_pair(tokenizer, model, question, response_a, response_b):
     device = torch.device("cuda")
 
@@ -68,13 +68,13 @@ def score_pair(tokenizer, model, question, response_a, response_b):
         logits_a = model(**inputs_a).logits.squeeze()
         logits_b = model(**inputs_b).logits.squeeze()
 
-        # class 1 점수 사용
+        # Use score from class 1
         score_a = logits_a[1].item() if logits_a.ndim > 0 else logits_a.item()
         score_b = logits_b[1].item() if logits_b.ndim > 0 else logits_b.item()
 
     return score_a, score_b
 
-# ---------- Step 4: row 단위 처리 ----------
+# ---------- Step 4: Process a single row ----------
 def process_and_score_row(row, tokenizer, model):
     parsed = parse_row(row)
     if not parsed:
@@ -92,7 +92,7 @@ def process_and_score_row(row, tokenizer, model):
         "winning": winning
     }
 
-# ---------- Step 5: GPU 병렬 처리 ----------
+# ---------- Step 5: Parallel scoring on each GPU ----------
 def score_chunk(gpu_id, data_chunk, return_list):
     torch.cuda.set_device(gpu_id)
     tokenizer, model = load_reward_model()
@@ -123,16 +123,16 @@ def run_multi_gpu_scoring(data):
         all_results = [item for sublist in return_list for item in sublist]
         return all_results
 
-# ---------- 실행 ----------
+# ---------- Main execution ----------
 if __name__ == "__main__":
-    print(f"🚀 Loading dataset from: {INPUT_PATH}")
+    print(f"Loading dataset from: {INPUT_PATH}")
     with open(INPUT_PATH, "rb") as f:
         raw_data = pickle.load(f)
 
-    print(f"🔧 Scoring with {NUM_GPUS} GPUs...")
+    print(f"Scoring with {NUM_GPUS} GPUs...")
     results = run_multi_gpu_scoring(raw_data)
 
-    print(f"💾 Saving {len(results)} results to {OUTPUT_PATH}")
+    print(f"Saving {len(results)} results to {OUTPUT_PATH}")
     df = pd.DataFrame(results)
     df.to_json(OUTPUT_PATH, orient="records", lines=True, force_ascii=False)
-    print("✅ 완료되었습니다.")
+    print("Done.")
