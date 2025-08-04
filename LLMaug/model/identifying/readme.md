@@ -1,4 +1,4 @@
-# model/identifying
+# Identifying
 
 This directory contains the full pipeline for **identifying, labeling, validating length bias in RLHF data**, and constructing the **final fine-tuning dataset**.
 
