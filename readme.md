@@ -1,122 +1,145 @@
-# Mitigating Length Bias in RLHF through a Causal Lens
+<div align="center">
 
-This repository provides a pipeline designed to **mitigate length bias** in large language model responses and build **reward models** for reinforcement learning from human feedback (RLHF) tasks. It includes data processing, filtering, augmentation, and evaluation steps to ensure that the resulting datasets and models are fairer and more balanced, especially regarding response lengths.
+# Mitigating Length Bias in Reinforcement Learning from Human Feedback
 
----
+Hyeonji Kim, Sujeong Oh, Sanghack Lee
 
-## 📦 Overview
-
-The project focuses on the following main components:
-
-- **Length Bias Mitigation**: Detecting and mitigating bias where longer responses are favored over shorter ones.
-- **Reward Model Evaluation**: Evaluating various reward models using filtered and processed datasets.
-- **Data Augmentation**: Correcting and augmenting datasets using GPT to ensure balanced lengths and content.
+### [Paper](https://) | [Code](https://github.com/hazelkimm/causalRLHF)
+</div>
 
 ---
 
-## 🧩 Workflow
-
-The repository follows an end-to-end pipeline consisting of data augmentation, length bias identification, and model evaluation.
-
-### 1. 🛠️ **Data Augmentation** (in the `augmentation` folder)
-- **Content Fixing**: Corrects content in the responses to ensure they are more informative and balanced.
-- **Length Fixing**: Adjusts the length of responses to create a more controlled dataset.
-
-### 2. ⚙️ **Length Bias Detection & Mitigation** (in the `identifying` folder)
-- **Bias Identification**: Detects length bias by comparing responses and generating labels using OpenLLaMA.
-- **Bias Mitigation**: Generates bias-mitigating training pairs that aim to remove length bias, creating a final fine-tuning dataset.
-
-### 3. 📊 **Evaluation** (in the `rewardmodel` folder)
-- **Model Evaluation**: Evaluates the performance of different models on datasets that have been filtered for length bias.
-
-### 4. 🔄 **Filtering** (in the `filtering` folder)
-- **Fine-tuning and Filtering**: Fine-tunes a CrossEncoder model and filters the dataset using the fine-tuned model based on content and length scores.
+This repository presents a comprehensive experimental framework designed to mitigate length bias in large language model (LLM) responses within reinforcement learning from human feedback (RLHF) paradigms. The framework integrates bias detection, dataset augmentation, and rigorous model evaluation to construct reward models that are more equitable and robust with respect to response length variations. The pipeline encompasses data processing, bias identification, augmentation, filtering, and evaluation stages, collectively facilitating the development of length-bias-aware RLHF systems.
 
 ---
 
-## 📂 Folder Structure
+## Background
 
-The project is organized into several main folders:
-
-### 1. **`binning`** - Length-Aware Data Processing & Evaluation Pipeline
-
-This folder contains the scripts for processing datasets with a focus on **length-based binning** and **bias filtering**.
-
-- **`length_binning.py`**: Splits datasets into length-based quantiles and prints length statistics.
-- **`length_bias.py`**: Filters out biased pairs by checking length-induced bias and ensuring shorter responses win.
-- **`length_final.py`**: Final dataset refinement and saving.
-- **`length_bias_binning.py`**: Analyzes token distribution and checks balance after filtering.
-
-**Output**:  
-- `filtered_dataset.pkl`, `resampled_dataset.pkl`, `final_dataset.pkl`, optional plots/statistics per bin.
+Length bias in large language models refers to the systematic preference for longer responses during model training and evaluation, which can adversely affect the fairness and reliability of reward models in RLHF settings. Such bias may lead to suboptimal policy learning, where models disproportionately favor verbose outputs irrespective of content quality. Addressing length bias is therefore critical to ensure that reward models accurately reflect human preferences and avoid conflating response length with informativeness or correctness. This work situates length bias mitigation within a causal inference framework, enabling principled identification and correction of length-induced confounding effects in RLHF datasets.
 
 ---
 
-### 2. **`eval/rewardmodel`** - Dataset Creation and Model Evaluation
+## Overview
 
-This folder is used to create datasets based on human preference predictions and evaluate the models' performance.
+This work is structured around the following principal components:
 
-- **`make_dataset.py`**: Processes the dataset and filters it based on response lengths.
-- **`lc_eval.py`**: Evaluates different models on the filtered dataset and calculates accuracy, including ties.
-
-**Output**:  
-- `lc_accuracy.jsonl` containing the final dataset for evaluation.
-
----
-
-### 3. **`filtering`** - Filtering with Fine-tuned CrossEncoder
-
-This folder contains scripts for filtering dataset pairs using a fine-tuned **CrossEncoder** model.
-
-- **`crossencoder_finetune_and_filter.py`**: Fine-tunes a CrossEncoder model for binary classification and filters dataset pairs based on the model's output.
-- **`crossencoder_eval.py`**: Evaluates the performance of the fine-tuned CrossEncoder model.
+- **Length Bias Detection and Quantification**: Systematic identification and measurement of length bias in LLM-generated response pairs.
+- **Dataset Augmentation and Correction**: Generation of augmented datasets through content correction and length normalization to balance response distributions.
+- **Bias Mitigation via Training Data Refinement**: Construction of bias-mitigating training pairs to enable fine-tuning of reward models with reduced length bias.
+- **Comprehensive Model Evaluation**: Empirical assessment of reward models on length-balanced datasets to validate mitigation efficacy.
 
 ---
 
-### 4. **`mitigation/ppo`** - PPO-Based Filtering and Mitigation
+## Workflow
 
-This folder applies **Proximal Policy Optimization (PPO)** to mitigate bias in dataset pairs and fine-tunes models based on the filtered data.
+The pipeline proceeds through a sequence of methodologically rigorous stages, each with clearly defined objectives and methodologies:
 
-- **`crossencoder_finetune_and_filter.py`**: Fine-tunes the CrossEncoder model with binary classification and filters based on length and content.
-- **`crossencoder_eval.py`**: Evaluates the fine-tuned CrossEncoder performance.
+<div align="center">
+    <img src="images/pipeline-overview.png" alt="pipeline" >
+</div>
 
----
+### 1. Data Augmentation (Implemented in the `augmentation` directory)
 
-### 5. **`mitigation/rewardmodel`** - Reward Model Filtering and Evaluation
+- **Objective**: To generate augmented datasets that correct for content inconsistencies and normalize response lengths, thereby producing balanced samples for downstream bias analysis.
+- **Methodology**: Employing automated correction techniques to enhance response informativeness (content correction) and applying length normalization procedures to control response length variability.
 
-Similar to the PPO-based mitigation folder, this folder focuses on filtering dataset pairs for reward modeling tasks.
+### 2. Length Bias Detection and Mitigation (Implemented in the `identifying` directory)
 
-- **`crossencoder_finetune_and_filter.py`**: Fine-tunes the CrossEncoder model and filters pairs using the fine-tuned model.
-- **`crossencoder_eval.py`**: Evaluates the performance of the CrossEncoder model after fine-tuning.
+- **Objective**: To detect and verify length bias within response pairs and to generate training pairs that mitigate identified biases.
+- **Methodology**: Utilizing OpenLLaMA-based labeling to quantify length-induced preference biases, followed by the synthesis of bias-mitigating pairs that counteract length bias effects, culminating in the creation of a refined fine-tuning dataset.
 
----
+### 3. Evaluation (Implemented in the `rewardmodel` directory)
 
-### 6. **`model`** - Core Length Bias Mitigation Pipeline
+- **Objective**: To quantitatively evaluate the performance of various reward models on datasets filtered for length bias to ensure fairness and robustness.
+- **Methodology**: Applying statistical evaluation metrics, including accuracy and tie rates, on length-balanced datasets to assess model efficacy.
 
-This folder contains the core components of the length bias mitigation pipeline. It handles dataset augmentation, length bias identification, and final fine-tuning dataset creation.
+### 4. Filtering (Implemented in the `filtering` directory)
 
-**Subfolders**:
-- **`augmentation`**: Generates augmented datasets by fixing the **content** or **length** of the responses.
-- **`identifying`**: Detects and verifies length bias and creates the final training dataset for fine-tuning.
-
----
-
-## 📂 Output Summary
-
-| Path | Description |
-|------|-------------|
-| `augmentation/augmented_data_target_bin_full_content_fixed.jsonl` | Content-fixed augmented dataset |
-| `augmentation/augmented_data_target_bin_length_fixed.jsonl` | Length-fixed augmented dataset |
-| `identifying/intermediate/scored_with_flip.jsonl` | OpenLLaMA-labeled dataset |
-| `identifying/intermediate/length_bias_confirmed_pairs.jsonl` | Confirmed length-biased pairs |
-| `identifying/output/length_bias_mitigating_pairs.jsonl` | Bias-mitigating pairs for fine-tuning |
-| `identifying/output/final_finetuning_data.jsonl` | Final fine-tuning dataset |
+- **Objective**: To refine datasets by filtering response pairs based on content quality and length attributes using fine-tuned CrossEncoder models.
+- **Methodology**: Fine-tuning a CrossEncoder for binary classification tasks and applying it to filter dataset pairs, thereby improving dataset quality and reducing bias.
 
 ---
 
-## 🛠️ Requirements & Setup
+## Folder Structure
 
-To run the scripts, make sure to have the following Python packages installed:
+The repository is organized into modular components to facilitate reproducibility and extensibility:
+
+### 1. `binning` — Length-Aware Data Processing and Evaluation Pipeline
+
+This module contains scripts dedicated to length-based data binning and bias filtering.
+
+- `length_binning.py`: Segments datasets into length-based quantiles and computes length distribution statistics.
+- `length_bias.py`: Filters out response pairs exhibiting length-induced bias, ensuring shorter responses are preferred when appropriate.
+- `length_final.py`: Performs final dataset refinement and serialization.
+- `length_bias_binning.py`: Analyzes token distribution and validates balance post-filtering.
+
+**Outputs**: Filtered and resampled datasets alongside statistical summaries and visualizations per length bin.
+
+---
+
+### 2. `eval/rewardmodel` — Dataset Construction and Reward Model Evaluation
+
+This module facilitates the creation of evaluation datasets and the assessment of reward model performance.
+
+- `make_dataset.py`: Processes and filters datasets based on response length criteria.
+- `lc_eval.py`: Conducts comprehensive evaluation of reward models, reporting accuracy and tie metrics.
+
+**Outputs**: Evaluation datasets and performance metrics (e.g., `lc_accuracy.jsonl`).
+
+---
+
+### 3. `filtering` — Dataset Filtering Using Fine-Tuned CrossEncoder
+
+This module addresses dataset refinement through CrossEncoder-based filtering.
+
+- `crossencoder_finetune_and_filter.py`: Fine-tunes a CrossEncoder for binary classification and applies it to filter dataset pairs.
+- `crossencoder_eval.py`: Evaluates the performance of the fine-tuned CrossEncoder on filtering tasks.
+
+---
+
+### 4. `mitigation/ppo` — PPO-Based Bias Mitigation and Filtering
+
+This directory implements Proximal Policy Optimization (PPO) techniques for bias mitigation.
+
+- `crossencoder_finetune_and_filter.py`: Fine-tunes CrossEncoder models and filters datasets based on length and content attributes.
+- `crossencoder_eval.py`: Provides evaluation metrics for the fine-tuned CrossEncoder.
+
+---
+
+### 5. `mitigation/rewardmodel` — Reward Model Filtering and Evaluation
+
+Focused on reward modeling, this module applies CrossEncoder-based filtering and evaluation.
+
+- `crossencoder_finetune_and_filter.py`: Fine-tunes CrossEncoder models and filters dataset pairs accordingly.
+- `crossencoder_eval.py`: Evaluates CrossEncoder performance post fine-tuning.
+
+---
+
+### 6. `model` — Core Length Bias Mitigation Pipeline
+
+This directory contains the principal components of the length bias mitigation pipeline, including dataset augmentation and bias identification.
+
+- `augmentation`: Scripts for generating augmented datasets via content correction and length normalization.
+- `identifying`: Tools for detecting length bias, verifying bias presence, and constructing final fine-tuning datasets.
+
+---
+
+## Output Summary
+
+| File Path | Purpose and Potential Application |
+|-----------|-----------------------------------|
+| `augmentation/augmented_data_target_bin_full_content_fixed.jsonl` | Content-corrected augmented datasets; suitable for training models with enhanced response informativeness. |
+| `augmentation/augmented_data_target_bin_length_fixed.jsonl` | Length-normalized augmented datasets; effective for controlling length variation in training data. |
+| `identifying/intermediate/scored_with_flip.jsonl` | Dataset labeled with OpenLLaMA scores including flipped labels; used for bias quantification and analysis. |
+| `identifying/intermediate/length_bias_confirmed_pairs.jsonl` | Confirmed length-biased pairs; facilitates targeted bias mitigation strategies. |
+| `identifying/output/length_bias_mitigating_pairs.jsonl` | Bias-mitigating training pairs; used for fine-tuning reward models. |
+| `identifying/output/final_finetuning_data.jsonl` | Final refined dataset for bias-reduced reward model fine-tuning. |
+
+---
+
+## Requirements and Setup
+
+The following Python packages are required to execute the pipeline scripts:
 
 - `transformers`
 - `torch`
@@ -126,5 +149,3 @@ To run the scripts, make sure to have the following Python packages installed:
 - `json`
 - `numpy`
 - `tqdm`
-
-
