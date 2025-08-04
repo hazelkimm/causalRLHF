@@ -5,6 +5,7 @@ import os
 # --- Load flip-detected data ---
 scored_df = pd.read_json("intermediate/flip_analysis_openllama_with_original.jsonl", lines=True)
 print(scored_df.columns)
+
 # --- Normalize (question, original, matched) pair ---
 def normalize_pair(row):
     a = row["original_response"].strip()
@@ -36,10 +37,4 @@ with open(bias_output_path, "w", encoding="utf-8") as f_out:
     for item in bias_pairs:
         f_out.write(json.dumps(item, ensure_ascii=False) + "\n")
 
-print(f"[✓] Saved {len(bias_pairs):,} confirmed bias pairs to {bias_output_path}")
-
-
-# with open(bias_output_path, "r", encoding="utf-8") as f:
-#     line_count = sum(1 for _ in f)
-
-# print(f"📊 총 행 개수: {line_count}")
+print(f"Saved {len(bias_pairs):,} confirmed bias pairs to {bias_output_path}")
