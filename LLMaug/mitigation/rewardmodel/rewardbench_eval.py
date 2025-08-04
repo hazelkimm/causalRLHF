@@ -7,11 +7,11 @@ from tqdm import tqdm
 from collections import defaultdict
 import pandas as pd
 
-NUM_RUNS = 3
-AVAILABLE_GPUS = [0, 1, 2, 3]
-OUTPUT_DIR = "rewardbench_results"
+NUM_RUNS = 3  # Number of times to run each model (for robustness)
+AVAILABLE_GPUS = [0, 1, 2, 3]  # List of GPUs to use
+OUTPUT_DIR = "rewardbench_results"  # Directory to save logs and results
 
-# 모델 목록
+# Model list: keys are identifiers, values are model paths or HF hub names
 models = {
     "lora_all": "./single_rm_all",
     "weq_all": "./new/weq_openllama3b_finetuned_all",
@@ -21,6 +21,7 @@ models = {
     "weq_base": "weqweasdas/hh_rlhf_rm_open_llama_3b"
 }
 
+# Runs a single evaluation using rewardbench
 def run_eval(model_path, tag, run_id):
     output_file = f"{OUTPUT_DIR}/{tag}_run{run_id}.log"
     result_file = f"{OUTPUT_DIR}/{tag}_run{run_id}_parsed.json"
@@ -53,9 +54,9 @@ def run_eval(model_path, tag, run_id):
         returncode = process.wait()
 
         if returncode != 0 or "Results:" not in full_output:
-            raise RuntimeError(f"❌ rewardbench failed or incomplete on run {run_id} for model {tag}")
+            raise RuntimeError(f"Rewardbench failed or incomplete on run {run_id} for model {tag}")
 
-    # 저장용: 전체 결과 딕셔너리 추출 시도
+    # Attempt to extract result dictionary from stdout
     parsed_result = {}
     for line in full_output.strip().splitlines():
         if "Results:" in line and "{" in line:
@@ -71,6 +72,7 @@ def run_eval(model_path, tag, run_id):
 
     return output_file, result_file, parsed_result
 
+# Extracts overall win rate score from log
 def extract_overall_score(log_path):
     with open(log_path, "r") as f:
         content = f.read()
@@ -78,12 +80,13 @@ def extract_overall_score(log_path):
     if match:
         return float(match.group(1))
     else:
-        tqdm.write(f"🚨 'Results:' not found in {log_path}")
+        tqdm.write(f"'Results:' not found in {log_path}")
         return None
 
+# Run evaluation for one model on one GPU
 def run_model_on_gpu(gpu_id, tag, model_path, result_list):
     os.environ["CUDA_VISIBLE_DEVICES"] = str(gpu_id)
-    print(f"🚀 Starting {tag} on GPU {gpu_id}")
+    print(f"Starting {tag} on GPU {gpu_id}")
 
     scores = []
     group_acc = defaultdict(list)
@@ -95,27 +98,29 @@ def run_model_on_gpu(gpu_id, tag, model_path, result_list):
             overall_score = extract_overall_score(output_log)
 
             if overall_score is not None:
-                print(f"✅ {tag} Run {run} on GPU {gpu_id}: win_rate = {overall_score:.4f}")
+                print(f"{tag} Run {run} on GPU {gpu_id}: win_rate = {overall_score:.4f}")
                 scores.append(overall_score)
             else:
-                print(f"⚠️ {tag} Run {run} on GPU {gpu_id} has no win_rate")
+                print(f"{tag} Run {run} on GPU {gpu_id} has no win_rate")
 
             for group, val in parsed_result.items():
                 group_acc[group].append(val)
             per_run_groups.append(parsed_result)
 
         except Exception as e:
-            print(f"❌ {tag} Run {run} failed on GPU {gpu_id}: {e}")
+            print(f"{tag} Run {run} failed on GPU {gpu_id}: {e}")
 
     if scores:
         result_list.append((tag, scores, dict(group_acc), per_run_groups))
 
+# --- Main execution block ---
 if __name__ == "__main__":
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     manager = multiprocessing.Manager()
     result_list = manager.list()
     jobs = []
 
+    # Launch processes across multiple GPUs
     for i, (tag, model_path) in enumerate(models.items()):
         gpu_id = AVAILABLE_GPUS[i % len(AVAILABLE_GPUS)]
         p = multiprocessing.Process(target=run_model_on_gpu, args=(gpu_id, tag, model_path, result_list))
@@ -125,9 +130,9 @@ if __name__ == "__main__":
     for p in jobs:
         p.join()
 
-    print("\n✅ All model evaluations complete.")
+    print("\nAll model evaluations complete.")
 
-    # 결과 요약 CSV로 저장
+    # --- Save summary results ---
     summary = []
     rows = []
     for tag, scores, group_scores, per_run_groups in result_list:
@@ -158,5 +163,5 @@ if __name__ == "__main__":
     df_detail = pd.DataFrame(rows)
     df_detail.to_csv(os.path.join(OUTPUT_DIR, "per_run_group_scores.csv"), index=False)
 
-    print("\n📊 Summary saved to:", os.path.join(OUTPUT_DIR, "summary.csv"))
-    print("📄 Per-run group scores saved to:", os.path.join(OUTPUT_DIR, "per_run_group_scores.csv"))
+    print("\nSummary saved to:", os.path.join(OUTPUT_DIR, "summary.csv"))
+    print("Per-run group scores saved to:", os.path.join(OUTPUT_DIR, "per_run_group_scores.csv"))
