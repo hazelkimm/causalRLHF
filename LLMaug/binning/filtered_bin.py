@@ -5,10 +5,10 @@ from datasets import load_dataset
 import matplotlib.pyplot as plt
 
 
-# GPT-4o 토크나이저 로드
+# Loading GPT-4o tokenizer
 tokenizer = tiktoken.get_encoding("cl100k_base")
 
-# 데이터셋 로드
+# Loading dataset
 # dataset = load_dataset("RLHFlow/pair_preference_model_dataset")
 # sampled_data = dataset["train"]
 sampled_data = pd.read_pickle("resampled_dataset.pkl")
