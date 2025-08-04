@@ -5,6 +5,6 @@
 5. lora_rm3.py
 6. lora_merge.py
 7. adapter.py
-8. run_rewardbench.py
-10. 
+8. rewardbench_eval.py
+
 
