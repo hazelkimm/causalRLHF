@@ -35,7 +35,7 @@ This work is structured around the following principal components:
 The pipeline proceeds through a sequence of methodologically rigorous stages, each with clearly defined objectives and methodologies:
 
 <div align="center">
-    <img src="images/pipeline_overview.png" alt="pipeline" >
+    <img src="figures/pipeline_overview.png" alt="pipeline" >
 </div>
 
 ### 1. Data Augmentation (Implemented in the `augmentation` directory)
