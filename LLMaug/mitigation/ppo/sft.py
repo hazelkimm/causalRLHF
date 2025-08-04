@@ -12,24 +12,24 @@ from transformers import (
 import torch
 # from bitsandbytes.optim import Adam8bit
 
-# 💡 CUDA memory fragmentation 방지
+# Prevent CUDA memory fragmentation
 os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
 
-# === 설정 ===
+# === Config ===
 MODEL_NAME = "openlm-research/open_llama_3b"
 DATA_PATH = "sharegpt.json"  # prompt-response json
 OUTPUT_DIR = "./sft"
 
-# === 데이터 로딩 ===
+# === Load data ===
 with open(DATA_PATH, "r", encoding="utf-8") as f:
     raw_data = json.load(f)
 dataset = Dataset.from_list(raw_data)
 
-# === 토크나이저 ===
+# === Tokenizer ===
 tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME, trust_remote_code=True)
 tokenizer.pad_token = tokenizer.eos_token
 
-# === 포맷팅
+# === Format: Combine prompt and response
 def format_example(example):
     prompt = example["prompt"].strip()
     response = example["response"].strip()
@@ -37,7 +37,7 @@ def format_example(example):
     return example
 dataset = dataset.map(format_example)
 
-# === 토큰화
+# === Tokenize
 def tokenize(example):
     return tokenizer(
         example["text"],
@@ -48,12 +48,12 @@ def tokenize(example):
     )
 tokenized_dataset = dataset.map(tokenize, remove_columns=["prompt", "response", "text"])
 
-# === 데이터 분할
+# === Train/validation split
 split_dataset = tokenized_dataset.train_test_split(test_size=0.05, seed=42)
 train_dataset = split_dataset["train"]
 eval_dataset = split_dataset["test"]
 
-# === 모델 로딩
+# === Load model
 model = AutoModelForCausalLM.from_pretrained(
     MODEL_NAME,
     device_map="auto",                 
@@ -62,17 +62,17 @@ model = AutoModelForCausalLM.from_pretrained(
 )
 # model.gradient_checkpointing_enable()
 
-# === NaN 검출용 콜백
+# === Callback to detect NaN during training
 class CheckNaNCallback(TrainerCallback):
     def on_step_end(self, args, state, control, **kwargs):
         for name, param in kwargs["model"].named_parameters():
             if torch.isnan(param).any():
-                raise RuntimeError(f"❌ NaN detected in parameter: {name}")
+                raise RuntimeError(f"NaN detected in parameter: {name}")
 
 # === Optimizer
 # optimizer = Adam8bit(model.parameters(), lr=5e-6)
 
-# === Training 설정
+# === TrainingArguments
 training_args = TrainingArguments(
     output_dir=OUTPUT_DIR,
     per_device_train_batch_size=4,
@@ -94,7 +94,7 @@ training_args = TrainingArguments(
     optim="adamw_torch_fused",
     logging_dir=os.path.join(OUTPUT_DIR, "logs"),
     logging_strategy="steps",
-    logging_steps=10,  # 이걸 너무 크지 않게 설정하세요
+    logging_steps=10,  
     report_to="tensorboard",
     save_safetensors=True
 )
@@ -102,7 +102,7 @@ training_args = TrainingArguments(
 # === Data collator
 data_collator = DataCollatorForLanguageModeling(tokenizer=tokenizer, mlm=False)
 
-# === Trainer 구성
+# === Initialize Trainer
 trainer = Trainer(
     model=model,
     args=training_args,
@@ -113,9 +113,9 @@ trainer = Trainer(
     callbacks=[CheckNaNCallback],
 )
 
-# === 학습 시작
+# === Start training
 trainer.train()
 
-# === 모델 저장
+# === Save model
 trainer.save_model(OUTPUT_DIR)
 tokenizer.save_pretrained(OUTPUT_DIR)
