@@ -22,7 +22,7 @@ bin_labels = ["Very Short", "Short", "Medium", "Long", "Very Long"]
 
 def load_and_process_data():
     """Load the dataset and compute token counts and bins"""
-    global response_a_tokens, response_b_tokens, response_a_bins, response_b_bins  # ✅ Update global variables
+    global response_a_tokens, response_b_tokens, response_a_bins, response_b_bins  # Update global variables
 
     if not response_a_tokens:  # Skip if already processed
         # with open("resampled_dataset.pkl", "rb") as f:
