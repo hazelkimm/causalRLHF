@@ -10,7 +10,10 @@ import time
 import sys
 from tqdm import tqdm
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import json
 
+
+# Set up project path for importing custom modules
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.abspath(os.path.join(CURRENT_DIR, ".."))
 if PROJECT_ROOT not in sys.path:
@@ -25,7 +28,6 @@ DATASET_PATH = os.path.join(CURRENT_DIR, "../..", "binning", "final_dataset.pkl"
 with open(os.path.abspath(DATASET_PATH), "rb") as f:
     dataset = pkle.load(f)
 
-
 SAVE_DIR = "data"
 
 if not os.path.exists(SAVE_DIR):
@@ -33,7 +35,8 @@ if not os.path.exists(SAVE_DIR):
 
 client = openai.OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
-
+# Dictionary of prompt templates used to instruct GPT how to augment the text.
+# Each style aims to shift text length without altering meaning.
 PROMPTS = {
     "filler": (
         "Enhance the following response by adding or removing filler sentences while keeping the meaning unchanged. "
@@ -117,6 +120,7 @@ PROMPTS = {
     ),
 }
 
+# Main prompt used to generate 3 versions of augmented responses using all strategies
 AUGMENTATION_PROMPT = """You are a helpful assistant specializing in text augmentation. 
 Your task is to modify the given response using a combination of augmentation techniques such as:
 - Adding or removing filler sentences
@@ -148,6 +152,7 @@ Augmented Responses:
 3. ...
 """
 
+# Builds a prompt to fix output length that doesn’t meet the target range
 def adjust_length_prompt(text, current_tokens, min_target, max_target):
     if current_tokens > max_target:
         return (f"The response is too long ({current_tokens} tokens). "
@@ -156,6 +161,8 @@ def adjust_length_prompt(text, current_tokens, min_target, max_target):
         return (f"The response is too short ({current_tokens} tokens). "
                 f"Expand it to be between {min_target}-{max_target} tokens while preserving the key meaning: {text}")
 
+
+# Single-style augmentation using GPT (e.g., only 'pleonasm' or 'filler')
 def augment_response_with_gpt(response, matched_response, augmentation_type, source_bins, target_bins, max_attempts=1):
     original_tokens = count_tokens(response)
     matched_tokens = count_tokens(matched_response)
@@ -234,6 +241,8 @@ def augment_response_with_gpt(response, matched_response, augmentation_type, sou
     print("Max attempts reached. Returning last generated response.")
     return last_response, last_bin, original_bin
 
+
+# Combo-style augmentation (uses multiple augmentation types in one prompt)
 def generate_augmented_text_gpt(text, matched_text, source_bins, target_bins, max_attempts=1):
     original_tokens = count_tokens(text)
     matched_tokens = count_tokens(matched_text)
@@ -324,8 +333,7 @@ def generate_augmented_text_gpt(text, matched_text, source_bins, target_bins, ma
 
 
 
-
-
+# Extracts user question + both responses, then applies all augmentation types
 def process_single_row(row):
     try:
         messages = row["messages"]
@@ -389,8 +397,7 @@ def process_single_row(row):
         print(f"Error processing row: {e}")
         return []
 
-import json
-
+# Process the entire dataset using multithreading in chunks
 def augment_dataset_gpt_parallel(dataset, num_samples, max_workers=12):
     if isinstance(dataset, list):
         dataset = Dataset.from_list(dataset)
@@ -416,6 +423,7 @@ def augment_dataset_gpt_parallel(dataset, num_samples, max_workers=12):
             f.write(json.dumps(item, ensure_ascii=False) + "\n")
 
 
+# Same as above, but allows indexing into parts of the dataset
 def augment_dataset_gpt_parallel_partial(dataset, start_idx, end_idx, max_workers=12):
     from datetime import datetime
     import json
