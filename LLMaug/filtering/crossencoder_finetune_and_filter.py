@@ -52,7 +52,7 @@ def prepare_datasets():
 
     train_pairs = content_pairs + length_pairs
     
-    print(f"[✓] Total training examples: {len(train_pairs)}")
+    print(f"Total training examples: {len(train_pairs)}")
     
     train_pairs = [
         {
