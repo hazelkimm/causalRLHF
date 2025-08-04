@@ -1,39 +1,41 @@
-# Data Augmentation Scripts
+# 🛠️ Data Augmentation Scripts
 
 ## 📄 File Description
 
-- **gpt_fixing_content.py**  
-  원본 데이터를 GPT로 *내용(Content)* 교정하여 증강 데이터셋(`augmented_data_target_bin_full_content_fixed.jsonl`)을 생성하는 스크립트입니다.
+- **`gpt_fixing_content.py`**  
+  A script that generates an augmented dataset (`augmented_data_target_bin_full_content_fixed.jsonl`) by using GPT to correct or revise the *content* of the original samples.
 
-- **gpt_fixing_length.py**  
-  원본 데이터를 GPT로 *길이(Length)* 교정하여 증강 데이터셋(`augmented_data_target_bin_length_fixed.jsonl`)을 생성하는 스크립트입니다.
+- **`gpt_fixing_length.py`**  
+  A script that generates an augmented dataset (`augmented_data_target_bin_length_fixed.jsonl`) by using GPT to modify the *length* of responses.
 
-- **file.py**  
-  다양한 데이터 파일을 `fixing_length`용 `.jsonl` 파일로 변환하는 등, 전처리 작업을 담당합니다.
+- **`file.py`**  
+  A utility script for preprocessing and converting various data files into `.jsonl` format, primarily used for `fixing_length` inputs.
 
-- **stat.py**  
-  데이터셋의 통계 정보 분석 및 리포트를 출력하는 스크립트입니다.
+- **`stat.py`**  
+  A script for analyzing and reporting statistical information of datasets.
 
 ---
 
 ## 📦 Output Files
 
-- **augmented_data_target_bin_full_content_fixed.jsonl**  
-  → 내용 교정이 완료된 증강 데이터셋
+- **`augmented_data_target_bin_full_content_fixed.jsonl`**  
+  → Augmented dataset with revised content based on GPT correction.
 
-- **augmented_data_target_bin_length_fixed.jsonl**  
-  → 길이 교정이 완료된 증강 데이터셋
+- **`augmented_data_target_bin_length_fixed.jsonl`**  
+  → Augmented dataset with adjusted length based on GPT modification.
 
 ---
 
 ## 🛠️ How to Use
 
-1. **내용 교정 데이터셋 생성**: gpt_fixing_content.py
+1. **Generate content-fixed dataset**  
+   Run: `gpt_fixing_content.py`
 
-2. **길이 교정 데이터셋 생성**: gpt_fixing_length.py
- 
-3. **데이터 파일 변환 및 전처리**: file.py
+2. **Generate length-fixed dataset**  
+   Run: `gpt_fixing_length.py`
 
-4. **통계 분석 실행**: stat/stat.py
- 
+3. **Convert and preprocess files**  
+   Run: `file.py`
 
+4. **Run dataset statistics and analysis**  
+   Run: `stat/stat.py`
