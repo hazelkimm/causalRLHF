@@ -1,6 +1,8 @@
 import json
 
 def extract_eval_fields(input_path, output_path):
+    """Extract question, responses, and label fields for evaluation from JSONL"""
+
     data = []
     
     with open(input_path, "r", encoding="utf-8") as f:
@@ -26,12 +28,12 @@ def extract_eval_fields(input_path, output_path):
                     "winning": winning
                 })
 
-    # 저장
+    # Save extracted fields to new JSONL file
     with open(output_path, "w", encoding="utf-8") as out:
         for item in data:
             out.write(json.dumps(item, ensure_ascii=False) + "\n")
     
-    print(f"✅ Saved {len(data)} evaluation rows to: {output_path}")
+    print(f"Saved {len(data)} evaluation rows to: {output_path}")
 
-
+# Run extraction on final evaluation dataset
 extract_eval_fields("final_eval_dataset.jsonl", "parse_eval_dataset.jsonl")
