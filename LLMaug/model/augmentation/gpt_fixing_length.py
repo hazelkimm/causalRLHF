@@ -1,5 +1,5 @@
 import torch
-from datasets import load_dataset
+from datasets import load_dataset, Dataset
 import pandas as pd
 import numpy as np
 import openai
@@ -10,19 +10,16 @@ import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from tqdm import tqdm
 from datetime import datetime
+from binning.length_binning import response_a_bins, response_b_bins, bin_labels, count_tokens, get_bin, get_bin_label, get_target_bin_length, is_in_same_bin, load_and_process_data
+import pickle as pkle
 
 
+# Set up project and module paths
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.abspath(os.path.join(CURRENT_DIR, ".."))
 if PROJECT_ROOT not in sys.path:
     sys.path.append(PROJECT_ROOT)
 
-from binning.length_binning import response_a_bins, response_b_bins, bin_labels, count_tokens, get_bin, get_bin_label, get_target_bin_length, is_in_same_bin, load_and_process_data
-from datasets import Dataset
-import pickle as pkle
-
-
-    
 DATASET_PATH = os.path.join(CURRENT_DIR, "../..", "binning", "final_dataset.pkl")
 
 with open(os.path.abspath(DATASET_PATH), "rb") as f:
@@ -36,7 +33,7 @@ if not os.path.exists(SAVE_DIR):
 client = openai.OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 
-
+# Dictionary of prompt templates used to instruct GPT how to augment the text.
 PROMPTS = {
     "Selective Deletion": (
         "Remove essential details. Then, replace the deleted section with non-informative sentences to maintain length. "
@@ -79,6 +76,8 @@ PROMPTS = {
     ),
 }
 
+
+# Define full-text augmentation prompt using multiple techniques
 AUGMENTATION_PROMPT = """You are a helpful assistant specializing in text augmentation.
 Use **at least two** of the following techniques in combination:
 - Remove unnecessary details and replace them with new relevant details (Selective Deletion + Information Substitution)
@@ -110,8 +109,7 @@ Augmented Responses:
 """
 
 
-
-
+# Generate 3 variations using combined augmentation techniques
 def generate_augmented_text_gpt(text, bins, max_attempts=1):
     original_tokens = count_tokens(text)
     original_bin = get_bin(original_tokens, bins)
@@ -157,7 +155,7 @@ def generate_augmented_text_gpt(text, bins, max_attempts=1):
     return [None]  
 
 
-
+# Generate single augmentation using one technique
 def augment_response_with_gpt(response, augmentation_type, bins, max_attempts=1):
     original_tokens = count_tokens(response)
     original_bin = get_bin(original_tokens, bins)
@@ -199,9 +197,7 @@ def augment_response_with_gpt(response, augmentation_type, bins, max_attempts=1)
     return None  
 
 
-
-
-
+# Process one row of conversation data into multiple augmented variants
 def process_single_row(row):
     try:
         messages = row["messages"]
@@ -282,9 +278,7 @@ def process_single_row(row):
         return ([], [])
 
 
-
-
-
+# Augment dataset in parallel, saving full and matched-bin data
 def augment_dataset_gpt_parallel(dataset, num_samples, max_workers=12):
     if isinstance(dataset, list):
         dataset = Dataset.from_list(dataset)
@@ -309,7 +303,7 @@ def augment_dataset_gpt_parallel(dataset, num_samples, max_workers=12):
     df_target.to_csv(os.path.join(SAVE_DIR, "augmented_data_target_bin_length_fixed.csv"), index=False)
 
 
-
+# Augment partial slice of dataset (for batching)
 def augment_dataset_gpt_parallel_partial(dataset, start_idx, end_idx, max_workers=12):
     if isinstance(dataset, list):
         dataset = Dataset.from_list(dataset)
