@@ -1,80 +1,181 @@
 # 🧠 Supervised Fine-Tuning (SFT) Pipeline
 
-이 디렉토리는 **Supervised Fine-Tuning (SFT)** 을 위한 전처리 및 학습 스크립트를 포함하고 있습니다.  
-OpenLLaMA 또는 유사한 LLM 모델을 ShareGPT 데이터로 미세 조정할 수 있는 전체 흐름을 제공합니다.
+This directory provides preprocessing and training scripts for **Supervised Fine-Tuning (SFT)**.  
+It enables fine-tuning OpenLLaMA or similar LLMs on ShareGPT-style data with a complete workflow.
 
 ---
 
-## 📄 파일 구성
+## 📁 File Overview
 
 ### 1. `sharegpt.py`
 
-**역할**:  
-원본 ShareGPT 데이터셋 (`ShareGPT_V3_unfiltered_cleaned_split.json`)을 **SFT 학습에 적합한 형식 (prompt-response pair)** 으로 변환합니다.
+**Purpose:**  
+Converts the original ShareGPT dataset (`ShareGPT_V3_unfiltered_cleaned_split.json`) into a format suitable for SFT training (prompt-response pairs).
 
-**작동 방식**:
+**How it works:**
 
-- `"from": "human"` → 프롬프트 (prompt)
-- `"from": "gpt"` → 응답 (response)
-- 두 메시지를 하나의 학습 샘플로 결합
-- 출력: `sharegpt.json` (SFT에 사용할 입력 JSON)
-
-# sft.py - Supervised Fine-Tuning (SFT) 학습 스크립트 상세 설명
-
-이 스크립트는 HuggingFace Transformers 라이브러리를 활용하여,  
-ShareGPT 형식의 prompt-response 데이터를 기반으로 OpenLLaMA 모델을 Supervised Fine-Tuning 하는 전체 학습 파이프라인을 구현합니다.
+- `"from": "human"` → used as the **prompt**
+- `"from": "gpt"` → used as the **response**
+- Each prompt-response message pair is formatted into one training sample
+- Output: `sharegpt.json` (used for SFT input)
 
 ---
 
-## 주요 기능 및 구성
+### 2. `sft.py` – Supervised Fine-Tuning Training Script
 
-### 1. 환경 설정 및 CUDA 최적화
+This script fine-tunes the OpenLLaMA model using HuggingFace Transformers on ShareGPT-formatted prompt-response data.
 
-- `PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True"` 설정으로 CUDA 메모리 단편화를 방지해 메모리 사용 효율성 향상
+---
 
-### 2. 데이터 로딩 및 전처리
+## ⚙️ Key Components
 
-- `sharegpt.json` 파일을 로드하여 `datasets.Dataset` 형태로 변환
-- 각 예제에 대해 `prompt`와 `response`를 아래 형식으로 결합하는 함수 `format_example` 실행
+### 1. CUDA Optimization
 
-- 이후 토크나이저를 이용해 텍스트를 최대 길이 512 토큰으로 토큰화(패딩 및 자름 포함)
+Avoid CUDA memory fragmentation by setting the environment variable:
 
-### 3. 데이터 분할
+```bash
+PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True"
+```
 
-- 전체 데이터를 95% 학습용, 5% 평가용으로 분할 (`train_test_split`)
+---
 
-### 4. 모델 및 토크나이저 로딩
+### 2. Data Loading & Preprocessing
 
-- `openlm-research/open_llama_3b` 모델과 대응 토크나이저를 `trust_remote_code=True` 옵션과 함께 로드
-- 토크나이저의 `pad_token`을 `eos_token`으로 지정해 패딩 관련 문제 해결
+- Loads `sharegpt.json` and converts it into a `datasets.Dataset`
+- Each example is formatted using a `format_example()` function:
 
-### 5. Trainer 콜백 - NaN 검출
+```
+Prompt: <prompt text>
+Response: <response text>
+```
 
-- 학습 중 파라미터에 NaN 발생 시 즉시 에러를 발생시켜 조기 중단하는 `CheckNaNCallback` 클래스 구현 및 등록
+- Uses tokenizer to tokenize text with padding and truncation (up to 512 tokens)
 
-### 6. TrainingArguments 세팅
+---
 
-- 배치 크기: train/eval 각각 4  
-- 평가 및 저장 주기: 5000 스텝  
-- 학습 에포크: 2  
-- 학습률: 5e-6  
-- 옵티마이저: adamw_torch_fused  
-- mixed precision: bf16 (bfloat16) 사용 (Ampere 이상 GPU 권장)  
-- gradient accumulation steps: 4 (실질적 배치 사이즈 증가)  
-- 로그 기록: TensorBoard 연동 및 10 스텝 단위로 기록  
-- 최대 그래디언트 노름: 1.0  
-- 저장 형식: safetensors 지원
+### 3. Dataset Split
 
-### 7. 데이터 콜레이터
+- Splits the full dataset into 95% for training and 5% for evaluation using:
 
-- `DataCollatorForLanguageModeling` (MLM 미사용) 사용, causal LM 학습용
+```python
+dataset.train_test_split(test_size=0.05)
+```
 
-### 8. Trainer 초기화 및 학습 시작
+---
 
-- 위 모든 요소들을 종합해 `Trainer` 객체 생성 및 `train()` 메서드 호출
+### 4. Model & Tokenizer
 
-### 9. 학습 종료 후 모델 저장
+- Loads `openlm-research/open_llama_3b` and the matching tokenizer with:
 
-- 학습 완료 후 모델과 토크나이저를 `OUTPUT_DIR` 경로에 저장
+```python
+AutoModelForCausalLM.from_pretrained(
+    "openlm-research/open_llama_3b",
+    trust_remote_code=True
+)
+```
+
+- Sets tokenizer padding token to EOS to avoid padding issues:
+
+```python
+tokenizer.pad_token = tokenizer.eos_token
+```
+
+---
+
+### 5. NaN Detection Callback
+
+Implements a custom `TrainerCallback` to detect NaNs during training:
+
+```python
+class CheckNaNCallback(TrainerCallback):
+    def on_step_end(...):
+        if has_nan(model.parameters()):
+            raise ValueError("NaN detected!")
+```
+
+---
+
+### 6. Training Arguments
+
+```python
+TrainingArguments(
+    per_device_train_batch_size=4,
+    per_device_eval_batch_size=4,
+    evaluation_strategy="steps",
+    eval_steps=5000,
+    num_train_epochs=2,
+    learning_rate=5e-6,
+    logging_steps=10,
+    gradient_accumulation_steps=4,
+    optim="adamw_torch_fused",
+    bf16=True,
+    max_grad_norm=1.0,
+    save_strategy="steps",
+    save_steps=5000,
+    save_total_limit=2,
+    output_dir="./outputs",
+    save_safetensors=True
+)
+```
+
+---
+
+### 7. Data Collator
+
+- Uses `DataCollatorForLanguageModeling` with `mlm=False` for causal LM training:
+
+```python
+DataCollatorForLanguageModeling(tokenizer=tokenizer, mlm=False)
+```
+
+---
+
+### 8. Trainer Initialization & Training
+
+```python
+trainer = Trainer(
+    model=model,
+    tokenizer=tokenizer,
+    args=training_args,
+    train_dataset=train_dataset,
+    eval_dataset=eval_dataset,
+    data_collator=collator,
+    callbacks=[CheckNaNCallback()]
+)
+
+trainer.train()
+```
+
+---
+
+### 9. Model & Tokenizer Saving
+
+After training completes:
+
+```python
+trainer.save_model(output_dir)
+tokenizer.save_pretrained(output_dir)
+```
+
+---
+
+## 📤 Output Artifacts
+
+- `./outputs/` — fine-tuned model and tokenizer
+- `./logs/` — training logs (compatible with TensorBoard)
+- `./checkpoints/` — model checkpoints saved every 5000 steps
+
+---
+
+## 🧪 Evaluation
+
+- Evaluation automatically runs during training (`eval_steps=5000`)
+- You can also manually run:
+
+```python
+trainer.evaluate()
+```
+
+Or use the model for inference with `pipeline()` or `model.generate()`.
 
 ---
