@@ -25,7 +25,7 @@ for _, row in length_fixed_df.iterrows():
 with open(CONFIRMED_BIAS_JSONL, "r", encoding="utf-8") as f:
     raw_bias_pairs = [json.loads(line) for line in f]
 
-# 중복 방지: (prompt, A, B) 기준 유일한 원소만 추출
+# Deduplication: keep only unique (prompt, A, B) tuples
 unique_bias_pairs = set()
 bias_pairs = []
 
@@ -72,4 +72,4 @@ with open(OUTPUT_JSONL, "w", encoding="utf-8") as f_out:
     for pair in augmented_pairs:
         f_out.write(json.dumps(pair, ensure_ascii=False) + "\n")
 
-print(f"[✓] Saved {len(augmented_pairs):,} length-fixed augmentation pairs to {OUTPUT_JSONL}")
+print(f"Saved {len(augmented_pairs):,} length-fixed augmentation pairs to {OUTPUT_JSONL}")
