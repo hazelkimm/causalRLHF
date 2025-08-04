@@ -4,7 +4,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import tiktoken
 
-# 토크나이저 로드
+# Load tokenizer
 tokenizer = tiktoken.encoding_for_model("gpt-4o-mini")
 
 def count_tokens(text):
@@ -28,6 +28,10 @@ def load_resampled_dataset(path="resampled_dataset.pkl"):
         return pickle.load(f)
 
 def filter_extreme_bin_gap(dataset, response_a_bins, response_b_bins):
+    """
+    Filter out samples with extreme length differences between winning and losing responses,
+    such as 'Very Long' vs 'Short or Very Short', or 'Long' vs 'Very Short'.
+    """
     filtered = []
     stats = []
 
@@ -48,9 +52,9 @@ def filter_extreme_bin_gap(dataset, response_a_bins, response_b_bins):
         win_bin = bin_a if assistant == "A" else bin_b
         lose_bin = bin_b if assistant == "A" else bin_a
 
-        # 제외 조건: very long vs short 이하, or long vs very short
+        # Exclusion conditions: e.g., Very Long vs Short/Very Short or Long vs Very Short
         if (win_bin == 4 and lose_bin <= 1) or (win_bin == 3 and lose_bin == 0):
-            continue  # 극단적 페어 제외
+            continue  # Skip extreme outliers
 
         filtered.append(row)
         stats.append({
@@ -65,10 +69,10 @@ def filter_extreme_bin_gap(dataset, response_a_bins, response_b_bins):
     return filtered, pd.DataFrame(stats)
 
 def plot_distributions(df):
-    print("\n📊 통계 요약:")
+    print("\n📊 Statistical Summary:")
     print(df.describe())
 
-    # Token length histogram
+    # Histogram of token lengths
     plt.figure()
     df["response_a_tokens"].hist(alpha=0.5, label="Response A", bins=30)
     df["response_b_tokens"].hist(alpha=0.5, label="Response B", bins=30)
@@ -80,7 +84,7 @@ def plot_distributions(df):
     plt.tight_layout()
     plt.savefig("token_length_distribution.png")
 
-    # Bin difference histogram
+    # Histogram of bin differences
     plt.figure()
     df["bin_diff"].hist(bins=range(0, df["bin_diff"].max()+2), align='left', rwidth=0.8)
     plt.title("Bin Distance Distribution")
@@ -95,7 +99,7 @@ def main():
     dataset = load_resampled_dataset()
     print(f"Loaded {len(dataset)} rows from resampled_dataset.pkl")
 
-    # 길이 수집
+    # Collect token lengths for A and B
     token_lengths_a = []
     token_lengths_b = []
 
@@ -105,23 +109,20 @@ def main():
             token_lengths_a.append(count_tokens(response_a))
             token_lengths_b.append(count_tokens(response_b))
 
-    # Bin 생성
+    # Generate token bins using quantiles
     response_a_bins = np.quantile(token_lengths_a, [0, 0.2, 0.4, 0.6, 0.8, 1]).tolist()
     response_b_bins = np.quantile(token_lengths_b, [0, 0.2, 0.4, 0.6, 0.8, 1]).tolist()
 
-    # 극단 길이차 제외
+    # Filter samples with extreme differences in bin levels
     final_dataset, stats_df = filter_extreme_bin_gap(dataset, response_a_bins, response_b_bins)
     print(f"✅ Final dataset size (after filtering extreme bin gap): {len(final_dataset)}")
 
-    # 저장
+    # Save final dataset and statistics
     with open("final_dataset.pkl", "wb") as f:
         pickle.dump(final_dataset, f)
     stats_df.to_csv("final_dataset_stats.csv", index=False)
     print("✅ Saved final_dataset.pkl and final_dataset_stats.csv")
 
-    # 시각화
+    # Visualize distributions
     plot_distributions(stats_df)
-    print("📈 Distribution plots saved: token_length_distribution.png, bin_difference_distribution.png")
-
-if __name__ == "__main__":
-    main()
+    print("📈 Distribution plots saved:
