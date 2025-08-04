@@ -1,4 +1,4 @@
-# 🧮 RLHFlow: Length-Aware Data Processing & Evaluation Pipeline
+# 🧮 Data Processing Pipeline
 
 This project provides a pipeline for processing the [`RLHFlow/pair_preference_model_dataset`](https://huggingface.co/datasets/RLHFlow/pair_preference_model_dataset)  
 with a focus on **token-length-based binning, bias filtering**, and the construction of a **specialized evaluation set**  
