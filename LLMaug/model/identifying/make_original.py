@@ -1,13 +1,13 @@
 import json
 from tqdm import tqdm
 
-# 경로 설정
+# === File paths ===
 filtered_path = "../../sbert/crossencoder_filtered/filtered_content_fixed.jsonl"
 flip_path = "intermediate/flip_analysis_openllama.jsonl"
 output_path = "intermediate/flip_analysis_openllama_with_original.jsonl"
 
-# 1. (question, matched, augmented) → original_response 맵 만들기
-print("📦 Building mapping from filtered_content_fixed.jsonl ...")
+# 1. Build a map from (question, matched_response, augmented_response) → original_response
+print("Building mapping from filtered_content_fixed.jsonl ...")
 triple_to_original = {}
 
 with open(filtered_path, "r", encoding="utf-8") as f:
@@ -20,10 +20,10 @@ with open(filtered_path, "r", encoding="utf-8") as f:
         )
         triple_to_original[key] = item["original_response"].strip()
 
-print(f"✅ Mapping built with {len(triple_to_original):,} triples.")
+print(f"Mapping built with {len(triple_to_original):,} triples.")
 
-# 2. flip 데이터에 original_response 추가
-print("🛠️  Adding original_response to flip_analysis_openllama.jsonl ...")
+# 2. Add original_response to flip_analysis_openllama.jsonl
+print("Adding original_response to flip_analysis_openllama.jsonl ...")
 output_rows = []
 
 with open(flip_path, "r", encoding="utf-8") as f:
@@ -38,9 +38,9 @@ with open(flip_path, "r", encoding="utf-8") as f:
         item["original_response"] = triple_to_original.get(key, None)
         output_rows.append(item)
 
-# 3. 저장
+# 3. Save the result
 with open(output_path, "w", encoding="utf-8") as f_out:
     for item in output_rows:
         f_out.write(json.dumps(item, ensure_ascii=False) + "\n")
 
-print(f"💾 Done! Saved to {output_path}")
+print(f"Done! Saved to {output_path}")
