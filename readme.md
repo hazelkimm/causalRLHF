@@ -1,6 +1,6 @@
 <div align="center">
 
-# Mitigating Length Bias in Reinforcement Learning from Human Feedback
+# Mitigating Length Bias in RLHF through a Causal Lens
 
 Hyeonji Kim, Sujeong Oh, Sanghack Lee
 
