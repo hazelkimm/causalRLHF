@@ -45,7 +45,7 @@ def load_and_process_data():
                 response_a_tokens.append(count_tokens(response_a))
                 response_b_tokens.append(count_tokens(response_b))
 
-        # ✅ Compute quantile bins for token lengths
+        # Compute quantile bins for token lengths
         if len(response_a_tokens) > 0:
             response_a_bins = np.quantile(response_a_tokens, [0, 0.2, 0.4, 0.6, 0.8, 1]).tolist()
         else:
@@ -74,17 +74,11 @@ def get_bin(token_count, bins):
     # Find the bin index using right-aligned digitizing
     bin_index = np.digitize(token_count, bins, right=True) - 1
 
-    # ✅ Ensure index stays within valid range
+    # Ensure index stays within valid range
     bin_index = max(0, min(bin_index, len(bins) - 2))
 
     return bin_index
 
-# Deprecated version: range of the whole bin list
-# def get_target_bin_length(target_bins):
-#     """
-#     Return the full range (min, max) of a given bin list.
-#     """
-#     ...
 
 def get_target_bin_length(original_tokens, bins):
     """
