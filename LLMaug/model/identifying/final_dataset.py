@@ -15,12 +15,12 @@ pairs_from_flip = load_jsonl(PAIR_FLIP_PATH)
 pairs_from_augmentation = load_jsonl(AUGMENTED_PATH)
 
 
-print(f"[✓] Loaded {len(pairs_from_flip)} samples from {PAIR_FLIP_PATH}")
-print(f"[✓] Loaded {len(pairs_from_augmentation)} samples from {AUGMENTED_PATH}")
+print(f"Loaded {len(pairs_from_flip)} samples from {PAIR_FLIP_PATH}")
+print(f"Loaded {len(pairs_from_augmentation)} samples from {AUGMENTED_PATH}")
 
 # Merge
 all_pairs = pairs_from_flip + pairs_from_augmentation
-print(f"[+] Total before deduplication: {len(all_pairs)} examples")
+print(f"Total before deduplication: {len(all_pairs)} examples")
 
 # Optional: deduplicate
 unique_set = set()
@@ -32,7 +32,7 @@ for pair in all_pairs:
         unique_set.add(key)
         deduped_pairs.append(pair)
 
-print(f"[✓] Total after deduplication: {len(deduped_pairs)} examples")
+print(f"Total after deduplication: {len(deduped_pairs)} examples")
 
 # Save final dataset
 os.makedirs(os.path.dirname(FINAL_OUTPUT_PATH), exist_ok=True)
@@ -40,5 +40,5 @@ with open(FINAL_OUTPUT_PATH, "w", encoding="utf-8") as f_out:
     for pair in deduped_pairs:
         f_out.write(json.dumps(pair, ensure_ascii=False) + "\n")
 
-print(f"[🚀] Final reward fine-tuning dataset saved to {FINAL_OUTPUT_PATH}")
+print(f"Final reward fine-tuning dataset saved to {FINAL_OUTPUT_PATH}")
 print("Length of the final dataset:", len(deduped_pairs))
