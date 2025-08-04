@@ -37,10 +37,10 @@ def load_jsonl(file_path):
         return [json.loads(line) for line in f]
 
 def prepare_datasets():
-    print("[+] Loading Content-fixed examples...")
+    print("Loading Content-fixed examples...")
     content_fixed = load_jsonl(CONTENT_FIXED_DATA)
 
-    print("[+] Loading Length-fixed examples...")
+    print("Loading Length-fixed examples...")
     length_fixed = load_jsonl(LENGTH_FIXED_DATA)
 
     # Content-fixed → label = 1.0
