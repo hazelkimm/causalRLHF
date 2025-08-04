@@ -69,7 +69,7 @@ def filter_extreme_bin_gap(dataset, response_a_bins, response_b_bins):
     return filtered, pd.DataFrame(stats)
 
 def plot_distributions(df):
-    print("\n📊 Statistical Summary:")
+    print("\nStatistical Summary:")
     print(df.describe())
 
     # Histogram of token lengths
@@ -95,7 +95,7 @@ def plot_distributions(df):
     plt.savefig("bin_difference_distribution.png")
 
 def main():
-    print("🔍 Loading dataset...")
+    print("Loading dataset...")
     dataset = load_resampled_dataset()
     print(f"Loaded {len(dataset)} rows from resampled_dataset.pkl")
 
@@ -115,14 +115,14 @@ def main():
 
     # Filter samples with extreme differences in bin levels
     final_dataset, stats_df = filter_extreme_bin_gap(dataset, response_a_bins, response_b_bins)
-    print(f"✅ Final dataset size (after filtering extreme bin gap): {len(final_dataset)}")
+    print(f"Final dataset size (after filtering extreme bin gap): {len(final_dataset)}")
 
     # Save final dataset and statistics
     with open("final_dataset.pkl", "wb") as f:
         pickle.dump(final_dataset, f)
     stats_df.to_csv("final_dataset_stats.csv", index=False)
-    print("✅ Saved final_dataset.pkl and final_dataset_stats.csv")
+    print("Saved final_dataset.pkl and final_dataset_stats.csv")
 
     # Visualize distributions
     plot_distributions(stats_df)
-    print("📈 Distribution plots saved:
+    print("Distribution plots saved:
