@@ -6,6 +6,9 @@ import pandas as pd
 from tqdm import tqdm
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 from multiprocessing import Process, Manager
+import pandas as pd
+import matplotlib.pyplot as plt
+
 
 # Reload scored data
 scored_df = pd.read_json("intermediate/flip_analysis_openllama_with_original.jsonl", lines=True)
@@ -16,7 +19,6 @@ def normalize_pair(row):
     a = row["original_response"].strip()
     b = row["matched_response"].strip()
     return (row["question"].strip(),) + tuple(sorted([a, b]))
-
 
 # Apply normalization
 scored_df["normalized_pair"] = scored_df.apply(normalize_pair, axis=1)
@@ -44,21 +46,12 @@ print(summary)
 
 # Save flip stats for later analysis or plotting
 os.makedirs("intermediate", exist_ok=True)
-# 권장 포맷: JSON
 flip_stats.reset_index().to_json("intermediate/flip_stats_openllama.json", orient="records", force_ascii=False)
 
-# 또는 CSV로 저장하고 싶다면
-# flip_stats.reset_index().to_csv("intermediate/flip_stats_openllama.csv", index=False)
+print("Saved flip_stats to intermediate/flip_analysis_openllama.json")
 
-
-print("[✓] Saved flip_stats to intermediate/flip_analysis_openllama.json")
-
-
-import pandas as pd
-import matplotlib.pyplot as plt
 
 # Load flip_stats dataframe (simulated structure for illustration)
-
 # Compute flip ratio for each group
 flip_stats["flip_ratio"] = flip_stats["sum"] / flip_stats["count"]
 
@@ -74,8 +67,7 @@ plt.show()
 
 os.makedirs("intermediate", exist_ok=True)
 plt.savefig("intermediate/flip_analysis_openllama.png")
-print("[✓] Histogram saved to intermediate/flip_analysis_openllama.png")
-
+print("Histogram saved to intermediate/flip_analysis_openllama.png")
 
 
 
