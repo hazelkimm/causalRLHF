@@ -1,0 +1,15 @@
+{
+  "train_batch_size": 128,
+  "gradient_clipping": 1.0,
+  "zero_optimization": {
+    "stage": 2,
+    "reduce_bucket_size": 50000000,
+    "allgather_bucket_size": 50000000,
+    "overlap_comm": true
+  },
+  "bf16": {
+    "enabled": true
+  },
+  "gradient_accumulation_steps": 16,
+  "train_micro_batch_size_per_gpu": 2
+}
