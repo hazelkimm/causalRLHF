@@ -18,12 +18,12 @@ import torch
 # print("Visible GPUs:", torch.cuda.device_count())
 # print("Current device:", torch.cuda.current_device())
 
-# --- 디렉토리/환경 설정 ---
+# --- Directory & Environment Setup ---
 os.makedirs(".cache", exist_ok=True)
 os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "max_split_size_mb:32"
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
-# --- 하이퍼파라미터 ---
+# --- Hyperparameters ---
 DATA_PATH = "../model/identifying/output/final_openllama_all.jsonl"
 MODEL_NAME = "weqweasdas/hh_rlhf_rm_open_llama_3b"
 SAVE_PATH = "new/weq_openllama3b_finetuned_all"
@@ -40,7 +40,7 @@ def load_data(path):
 dataset = load_data(DATA_PATH).train_test_split(test_size=0.05, seed=42)
 train_dataset, eval_dataset = dataset["train"], dataset["test"]
 
-# --- 토크나이저 ---
+# --- Tokenizer ---
 tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
 if tokenizer.pad_token is None:
     tokenizer.pad_token = tokenizer.eos_token
@@ -96,7 +96,7 @@ class PairwiseRM(nn.Module):
         # print(f"[DEBUG] device = {next(self.model.parameters()).device}")
         # print(f"[DEBUG] input_ids_chosen device = {input_ids_chosen.device}")
 
-        device = next(self.model.parameters()).device  # 모델이 올라간 디바이스 가져오기
+        device = next(self.model.parameters()).device  
         input_ids_chosen = input_ids_chosen.to(device)
         attention_mask_chosen = attention_mask_chosen.to(device)
         input_ids_rejected = input_ids_rejected.to(device)
@@ -116,7 +116,6 @@ import torch
 
 class PairwiseTrainer(Trainer):
     def compute_loss(self, model, inputs, return_outputs=False, **kwargs):
-        # 🚨 디바이스 자동 정렬: model과 같은 디바이스로 모든 텐서를 옮김
         
         device = next(model.parameters()).device
         for k, v in inputs.items():
@@ -125,9 +124,8 @@ class PairwiseTrainer(Trainer):
                 
         # rank = int(os.environ.get("LOCAL_RANK", 0))
         # print(f"[RANK {rank}] model.device = {device}, input.device = {inputs['input_ids_chosen'].device}")
-
-
-        # 모델 호출
+        
+        # Forward pass
         score_chosen, score_rejected = model(
             inputs["input_ids_chosen"],
             inputs["attention_mask_chosen"],
@@ -135,12 +133,11 @@ class PairwiseTrainer(Trainer):
             inputs["attention_mask_rejected"],
         )
 
-        # pairwise margin loss 계산
+        # Pairwise margin ranking loss
         target = torch.ones_like(score_chosen)
         loss_fn = MarginRankingLoss(margin=0.5)
         loss = loss_fn(score_chosen, score_rejected, target)
 
-        # 로깅용 추가 출력
         if return_outputs:
             preds = torch.stack([score_chosen, score_rejected], dim=1).detach()
             return loss, preds
@@ -149,7 +146,7 @@ class PairwiseTrainer(Trainer):
 
 
     def prediction_step(self, model, inputs, prediction_loss_only, ignore_keys=None):
-        # 이 함수도 trainer.evaluate() 시 호출되므로 동일하게 디바이스 맞춤 필요
+        # Same device alignment for evaluation
         device = next(model.parameters()).device
         for k, v in inputs.items():
             if isinstance(v, torch.Tensor):
@@ -185,7 +182,7 @@ def evaluate_rm_manual(model, dataset, batch_size=2):
             rejected_scores.extend(r.cpu().tolist())
 
     acc = (torch.tensor(chosen_scores) > torch.tensor(rejected_scores)).float().mean().item()
-    print(f"\n✅ Manual Evaluation Accuracy: {acc:.4f}")
+    print(f"\nManual Evaluation Accuracy: {acc:.4f}")
     return acc
 
 # --- Training Args ---
@@ -196,7 +193,7 @@ training_args = TrainingArguments(
     num_train_epochs=NUM_EPOCHS,
     learning_rate=LEARNING_RATE,
     bf16=True,
-    ddp_find_unused_parameters=False,  # 필수일 수 있음
+    ddp_find_unused_parameters=False, 
     evaluation_strategy="steps",
     eval_steps=5000,
     logging_steps=5000,
@@ -210,7 +207,7 @@ training_args = TrainingArguments(
     logging_dir=os.path.join(SAVE_PATH, "logs"),
     report_to="none",
     load_best_model_at_end=True,
-    metric_for_best_model="eval_loss",       # 🔁 변경
+    metric_for_best_model="eval_loss",      
     greater_is_better=False,
     disable_tqdm=False
 )
@@ -230,7 +227,7 @@ trainer = PairwiseTrainer(
 # /evaluate_rm_manual(rm_model, eval_dataset, batch_size=2)
 
 # --- Train ---
-print("\n🟢 Starting training...")
+print("\nStarting training...")
 trainer.train()
 # trainer.train(resume_from_checkpoint="openllama_rm_finetuned_/checkpoint-106000")
 
@@ -242,4 +239,4 @@ evaluate_rm_manual(rm_model, eval_dataset, batch_size=2)
 trainer.save_model(SAVE_PATH)
 tokenizer.save_pretrained(SAVE_PATH)
 AutoConfig.from_pretrained(MODEL_NAME).save_pretrained(SAVE_PATH)
-print(f"\n✅ RM fine-tuned and saved to {SAVE_PATH}")
+print(f"\nRM fine-tuned and saved to {SAVE_PATH}")
