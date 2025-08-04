@@ -1,94 +1,88 @@
-# 🧮 Data Processing Pipeline
+# Length-Aware Data Processing and Evaluation Pipeline
 
-This project provides a pipeline for processing the [`RLHFlow/pair_preference_model_dataset`](https://huggingface.co/datasets/RLHFlow/pair_preference_model_dataset)  
-with a focus on **token-length-based binning, bias filtering**, and the construction of a **specialized evaluation set**  
-for analyzing **length bias in reward models and RLHF pipelines**.
+This repository presents a comprehensive pipeline for processing the [`RLHFlow/pair_preference_model_dataset`](https://huggingface.co/datasets/RLHFlow/pair_preference_model_dataset), emphasizing token-length-based data partitioning, bias mitigation, and the construction of a specialized evaluation dataset. The pipeline is designed to facilitate rigorous analysis of length bias in reward modeling and reinforcement learning from human feedback (RLHF) frameworks.
 
 ---
 
-## 📦 Overview
+## Overview
 
-- ✅ Length-based binning and distribution analysis  
-- ✅ Filtering pairs with length-induced bias  
-- ✅ Final clean dataset for training/reward modeling  
-- ✅ Specialized eval set: *Shorter answer wins with large length gap*
+### Objective
+To develop a systematic approach for managing length-induced biases in preference datasets, enabling robust training and evaluation of reward models.
+
+### Methodology
+- Partitioning data into quantile-based token-length bins to analyze distributional characteristics.
+- Applying filtering criteria to remove pairs exhibiting length-induced preference biases.
+- Generating a clean, balanced dataset suitable for downstream reward modeling.
+- Constructing a specialized evaluation set to explicitly assess length bias impacts.
 
 ---
 
-## 1. 📊 Data Preprocessing Pipeline
+## Data Preprocessing Pipeline
 
-### 🎯 Goal
-To create a clean, length-aware dataset suitable for training or evaluating reward models by:
-- Dividing data into token-length bins (quantiles)
-- Filtering biased samples (e.g., longer always winning)
-- Removing extreme length imbalances
+### Objective
+To produce a length-aware, debiased dataset that supports reliable reward model training and evaluation.
 
-### 🧩 Scripts
+### Methodology
+The pipeline consists of the following sequential stages:
 
-| Script | Description |
-|--------|-------------|
-| `length_binning.py` | Splits dataset into quantile bins and prints token length stats (min, max, mean, bin ranges) |
-| `length_bias.py` | 3-step filtering: <br> 1) different-bin only → 2) longer wins → 3) exclude extreme pairs |
-| `length_final.py` | Final refinement and saving of usable pairs (`final_dataset.pkl`) |
-| `length_bias_binning.py` | Analyzes post-filtering token distribution and bin balance |
+1. **Length-Based Data Partitioning and Distribution Analysis**  
+   Data is partitioned into quantile bins based on token length. Statistical summaries including minimum, maximum, mean, and bin ranges are reported to characterize the distribution.
 
-### ⚙️ Processing Stages
+2. **Length Gap and Preference Filtering**  
+   A three-step filtering process is applied:
+   - Retain only pairs from different length bins.
+   - Select pairs where the longer response is the preferred response.
+   - Exclude pairs exhibiting extreme length imbalances.
 
-1. **Binning & Distribution Check**  
-   → `length_binning.py`
+3. **Final Dataset Refinement and Export**  
+   The filtered dataset is further refined and saved as `final_dataset.pkl` for subsequent use.
 
-2. **Length Gap + Winner Filtering**  
-   → `length_bias.py`
+4. **Post-Filtering Statistical Validation**  
+   Token distribution and bin balance are analyzed post-filtering to ensure dataset quality and representativeness.
 
-3. **Final Usable Dataset Export**  
-   → `length_final.py`
+### Scripts
 
-4. **Post-filtering Stats & Validation**  
-   → `length_bias_binning.py`
+| Script                  | Description                                                                                      |
+|-------------------------|------------------------------------------------------------------------------------------------|
+| `length_binning.py`     | Partitions the dataset into token-length quantile bins and reports token length statistics.     |
+| `length_bias.py`        | Implements a three-stage filtering pipeline to remove length-induced preference biases.         |
+| `length_final.py`       | Performs final dataset refinement and exports the cleaned pairwise preference data.             |
+| `length_bias_binning.py`| Analyzes token distributions and bin balance after filtering to validate dataset integrity.     |
 
-### 📁 Output Artifacts
+### Output Artifacts
 - `filtered_dataset.pkl`  
 - `resampled_dataset.pkl`  
 - `final_dataset.pkl`  
-- Optional plots/statistics per bin
+- Optional visualizations and statistical summaries per bin
 
 ---
 
-## 2. 🧪 Evaluation Dataset: Length Bias Assessment
+## Evaluation Dataset: Length Bias Assessment
 
-### 🎯 Goal  
-Construct an evaluation set where the **shorter response wins**, despite a **bin gap of ≥ 2**,  
-to explicitly test for length bias in reward model scoring or preference predictions.
+### Objective
+To construct an evaluation dataset explicitly designed to assess length bias by selecting pairs where the shorter response is preferred despite a substantial length difference.
 
-### 🧩 Scripts
+### Methodology
+- Extract pairs from the filtered dataset where the preferred response is shorter and the token-length bin difference is at least two.
+- Convert the extracted pairs into a structured JSONL format containing the fields: `question`, `response_a`, `response_b`, and `preferred_response`.
 
-| Script | Description |
-|--------|-------------|
-| `make_eval_dataset.py` | Extracts pairs from `filtered_dataset` where: <br> shorter wins **and** bin difference ≥ 2 |
-| `parse_eval_dataset.py` | Converts output into clean JSONL with 4 fields: `question`, `response_a`, `response_b`, `winning` |
+### Scripts
 
-### ⚙️ Evaluation Set Workflow
+| Script                  | Description                                                                                      |
+|-------------------------|------------------------------------------------------------------------------------------------|
+| `make_eval_dataset.py`  | Extracts pairs with shorter preferred responses and a minimum bin difference of two from the filtered dataset. |
+| `parse_eval_dataset.py` | Converts the extracted pairs into a clean JSONL format with standardized fields for evaluation.  |
 
-1. **Shorter Wins + Large Bin Gap (≥2)**  
-   → `make_eval_dataset.py`
-
-2. **Field Extraction (Eval Format)**  
-   → `parse_eval_dataset.py`
-
-### 📁 Evaluation Outputs
+### Evaluation Outputs
 - `final_eval_dataset.pkl`  
 - `final_eval_dataset.jsonl`  
-- `parse_eval_dataset.jsonl` ← **Final evaluation-ready set**
+- `parse_eval_dataset.jsonl` (final evaluation-ready dataset)
 
 ---
 
-## 📌 Use Cases
+## Use Cases
 
-- ✅ Reward Model training with length-balanced data  
-- ✅ Evaluating model preference alignment vs. length  
-- ✅ Human A/B testing, leaderboard submissions, and debiasing experiments
-
----
-
-## 📂 File Tree Example
+- Facilitating reward model training with length-balanced datasets to mitigate bias.
+- Evaluating model preference alignment with respect to response length.
+- Supporting human A/B testing, leaderboard submissions, and debiasing experiments in RLHF research.
 

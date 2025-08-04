@@ -1,29 +1,35 @@
-# ⚙️ Function Overview
+# CrossEncoder Fine-Tuning and Dataset Filtering
 
-### `crossencoder_finetune_and_filter.py`
+This module applies fine-tuned CrossEncoder models to perform content- and length-based filtering of datasets. The objective is to mitigate biases inherent in Reinforcement Learning from Human Feedback (RLHF) workflows by selectively retaining data instances based on model inference scores.
 
-- Fine-tunes a CrossEncoder model using binary classification (`BCEWithLogitsLoss`) on:
-  - `model/augmentation/augmented_data_target_bin_full_content_fixed.jsonl` (content-fixed)
-  - `model/augmentation/augmented_data_target_bin_length_fixed.jsonl` (length-fixed)
+## crossencoder_finetune_and_filter.py
 
-- Performs inference-based filtering using the fine-tuned model:
-  - **Content-fixed**: keeps samples with CrossEncoder score **≥ 0.5**
-  - **Length-fixed**: keeps samples with CrossEncoder score **< 0.5**
+### Objective
 
-- Saves the filtered results to:
-  - `sbert/crossencoder_filtered/filtered_content_fixed.jsonl`
-  - `sbert/crossencoder_filtered/filtered_length_fixed.jsonl`
+To fine-tune a CrossEncoder model for binary classification and subsequently apply it to filter datasets according to content and length criteria.
+
+### Methodology
+
+The CrossEncoder model is fine-tuned using binary cross-entropy loss (`BCEWithLogitsLoss`) on two distinct datasets: one focusing on content adjustments (`model/augmentation/augmented_data_target_bin_full_content_fixed.jsonl`) and the other on length modifications (`model/augmentation/augmented_data_target_bin_length_fixed.jsonl`). Post fine-tuning, the model performs inference-based filtering. For the content-fixed dataset, instances with CrossEncoder scores greater than or equal to 0.5 are retained, whereas for the length-fixed dataset, instances with scores below 0.5 are retained. The filtered datasets are then saved to the directories `sbert/crossencoder_filtered/filtered_content_fixed.jsonl` and `sbert/crossencoder_filtered/filtered_length_fixed.jsonl` respectively.
+
+## crossencoder_eval.py
+
+### Objective
+
+To evaluate the performance and efficacy of the fine-tuned CrossEncoder model.
+
+### Methodology
+
+This script assesses the model’s classification accuracy and other relevant metrics on validation or test datasets to ensure the fine-tuning process yields reliable and generalizable results.
 
 ---
 
-### `crossencoder_eval.py`
+## Usage Instructions
 
-- Evaluates the performance of the fine-tuned CrossEncoder model.
+### Fine-Tuning and Filtering
 
----
+Execute the fine-tuning and filtering process in a single command:
 
-## 🚀 How to Run
-
-### 1. Fine-tune and Filter in One Command
 ```bash
 python crossencoder_finetune_and_filter.py
+```

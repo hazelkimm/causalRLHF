@@ -1,37 +1,36 @@
-# 🧠 Supervised Fine-Tuning (SFT) Pipeline
+# Supervised Fine-Tuning (SFT) Pipeline for RLHF Mitigation
 
-This directory provides preprocessing and training scripts for **Supervised Fine-Tuning (SFT)**.  
-It enables fine-tuning OpenLLaMA or similar LLMs on ShareGPT-style data with a complete workflow.
+This directory contains preprocessing and training scripts for supervised fine-tuning (SFT) of large language models (LLMs), such as OpenLLaMA, within the context of Reinforcement Learning from Human Feedback (RLHF) bias mitigation. The provided workflow enables preparation of prompt-response data and subsequent model training, tailored to mitigate undesired model behaviors using supervised learning techniques.
 
 ---
 
-## 📁 File Overview
+## File Overview
 
 ### 1. `sharegpt.py`
 
-**Purpose:**  
-Converts the original ShareGPT dataset (`ShareGPT_V3_unfiltered_cleaned_split.json`) into a format suitable for SFT training (prompt-response pairs).
+**Objective:**  
+To preprocess the original ShareGPT dataset and convert it into prompt-response pairs suitable for supervised fine-tuning.
 
-**How it works:**
-
-- `"from": "human"` → used as the **prompt**
-- `"from": "gpt"` → used as the **response**
-- Each prompt-response message pair is formatted into one training sample
-- Output: `sharegpt.json` (used for SFT input)
+**Methodology:**  
+The script processes the `ShareGPT_V3_unfiltered_cleaned_split.json` dataset, extracting messages where `"from": "human"` as prompts and `"from": "gpt"` as responses. Each prompt-response message pair is formatted as a distinct training sample. The output is a file named `sharegpt.json`, which serves as the input for subsequent fine-tuning procedures.
 
 ---
 
-### 2. `sft.py` – Supervised Fine-Tuning Training Script
+### 2. `sft.py`
 
-This script fine-tunes the OpenLLaMA model using HuggingFace Transformers on ShareGPT-formatted prompt-response data.
+**Objective:**  
+To perform supervised fine-tuning of the OpenLLaMA model using the processed prompt-response data.
+
+**Methodology:**  
+This script utilizes the HuggingFace Transformers library to fine-tune the LLM on the ShareGPT-formatted data. The workflow includes data loading, tokenization, dataset splitting, model configuration, training with CUDA optimization, NaN detection during training, and output management.
 
 ---
 
-## ⚙️ Key Components
+## Technical Details
 
-### 1. CUDA Optimization
+### CUDA Optimization
 
-Avoid CUDA memory fragmentation by setting the environment variable:
+To minimize CUDA memory fragmentation and improve GPU memory management during training, set the following environment variable:
 
 ```bash
 PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True"
@@ -39,23 +38,22 @@ PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True"
 
 ---
 
-### 2. Data Loading & Preprocessing
+### Data Loading and Preprocessing
 
-- Loads `sharegpt.json` and converts it into a `datasets.Dataset`
-- Each example is formatted using a `format_example()` function:
+The script loads the `sharegpt.json` file and converts it into a `datasets.Dataset` object. Each example is formatted using a `format_example()` function, which produces a standardized text block:
 
 ```
 Prompt: <prompt text>
 Response: <response text>
 ```
 
-- Uses tokenizer to tokenize text with padding and truncation (up to 512 tokens)
+Tokenization is performed using the model's tokenizer, with padding and truncation applied to a maximum sequence length of 512 tokens.
 
 ---
 
-### 3. Dataset Split
+### Dataset Splitting
 
-- Splits the full dataset into 95% for training and 5% for evaluation using:
+The dataset is partitioned into training and evaluation subsets, allocating 95% of the data for training and 5% for evaluation. This is achieved using:
 
 ```python
 dataset.train_test_split(test_size=0.05)
@@ -63,9 +61,9 @@ dataset.train_test_split(test_size=0.05)
 
 ---
 
-### 4. Model & Tokenizer
+### Model and Tokenizer Configuration
 
-- Loads `openlm-research/open_llama_3b` and the matching tokenizer with:
+The script loads the `openlm-research/open_llama_3b` model and its corresponding tokenizer:
 
 ```python
 AutoModelForCausalLM.from_pretrained(
@@ -74,7 +72,7 @@ AutoModelForCausalLM.from_pretrained(
 )
 ```
 
-- Sets tokenizer padding token to EOS to avoid padding issues:
+To avoid issues with padding, the tokenizer's padding token is set to the end-of-sequence (EOS) token:
 
 ```python
 tokenizer.pad_token = tokenizer.eos_token
@@ -82,9 +80,9 @@ tokenizer.pad_token = tokenizer.eos_token
 
 ---
 
-### 5. NaN Detection Callback
+### NaN Detection During Training
 
-Implements a custom `TrainerCallback` to detect NaNs during training:
+A custom `TrainerCallback` is implemented to monitor model parameters for the presence of NaN values during training. If a NaN is detected, training is interrupted and an error is raised:
 
 ```python
 class CheckNaNCallback(TrainerCallback):
@@ -95,7 +93,9 @@ class CheckNaNCallback(TrainerCallback):
 
 ---
 
-### 6. Training Arguments
+### Training Configuration
+
+The training process is governed by the following configuration, which specifies batch sizes, evaluation intervals, learning rate, optimizer, precision, gradient accumulation, and output management:
 
 ```python
 TrainingArguments(
@@ -120,9 +120,9 @@ TrainingArguments(
 
 ---
 
-### 7. Data Collator
+### Data Collation
 
-- Uses `DataCollatorForLanguageModeling` with `mlm=False` for causal LM training:
+For causal language modeling, the script employs the `DataCollatorForLanguageModeling` class with masked language modeling (MLM) disabled:
 
 ```python
 DataCollatorForLanguageModeling(tokenizer=tokenizer, mlm=False)
@@ -130,7 +130,9 @@ DataCollatorForLanguageModeling(tokenizer=tokenizer, mlm=False)
 
 ---
 
-### 8. Trainer Initialization & Training
+### Trainer Initialization and Training Execution
+
+The `Trainer` class is instantiated with the model, tokenizer, datasets, data collator, training arguments, and the NaN detection callback. Training is then initiated as follows:
 
 ```python
 trainer = Trainer(
@@ -148,9 +150,9 @@ trainer.train()
 
 ---
 
-### 9. Model & Tokenizer Saving
+### Saving Model and Tokenizer
 
-After training completes:
+Upon completion of training, the fine-tuned model and tokenizer are saved to the specified output directory:
 
 ```python
 trainer.save_model(output_dir)
@@ -159,23 +161,21 @@ tokenizer.save_pretrained(output_dir)
 
 ---
 
-## 📤 Output Artifacts
+## Output Artifacts
 
-- `./outputs/` — fine-tuned model and tokenizer
-- `./logs/` — training logs (compatible with TensorBoard)
-- `./checkpoints/` — model checkpoints saved every 5000 steps
+- `./outputs/`: Contains the fine-tuned model and tokenizer.
+- `./logs/`: Stores training logs compatible with TensorBoard.
+- `./checkpoints/`: Includes model checkpoints saved every 5000 steps.
 
 ---
 
-## 🧪 Evaluation
+## Evaluation
 
-- Evaluation automatically runs during training (`eval_steps=5000`)
-- You can also manually run:
+Evaluation is conducted automatically during training at intervals defined by `eval_steps=5000`. Additional evaluation can be performed manually:
 
 ```python
 trainer.evaluate()
 ```
 
-Or use the model for inference with `pipeline()` or `model.generate()`.
+The trained model may also be used for inference via the HuggingFace `pipeline()` interface or by directly invoking `model.generate()`.
 
----
