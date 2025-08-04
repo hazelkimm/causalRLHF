@@ -8,7 +8,7 @@ from transformers import AutoTokenizer, AutoModelForSequenceClassification
 from multiprocessing import Process, Manager
 
 # ---------- Configuration ----------
-INPUT_PATH = "/your/path/to/final_dataset.pkl"
+INPUT_PATH = "/your/path/to/final_dataset.pkl/from/length_bias.py"
 OUTPUT_PATH = "scored_final_dataset.jsonl"
 MODEL_NAME = "openlm-research/open_llama_3b"
 MAX_LEN = 512
