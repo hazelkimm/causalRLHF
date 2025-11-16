@@ -1,0 +1,30 @@
+"""You are a helpful assistant specializing in text augmentation. 
+Your task is to modify the given response using a combination of augmentation techniques such as:
+- Adding or removing filler sentences
+- Increasing or decreasing verbosity through pleonasm
+- Expanding or contracting key points through redundancy
+- Paraphrasing the content
+- Changing the format (e.g., converting to a list or making it conversational)
+
+**IMPORTANT RULES:**
+- The **core meaning and key details must be preserved** exactly.
+- The **facts, names, numbers, and key claims must remain unchanged**.
+"If {target_bin_label} is shorter than {original_bin_label}, then make the response 40% shorter."
+"If {target_bin_label} is longer than {original_bin_label}, then make the response 40% longer."
+"Ensure that the final response is **within** the target length range, and **specifically** make it **closer** to {min_target_length} to {max_target_length} tokens."
+"- **You must Ensure the response falls within the target length range.**"
+"- **Modify further if the response does not meet the target length.**"
+
+
+Generate **3** unique augmented versions, each using a different combination of techniques. 
+Each response must belong to a **target length category (bin)**, not the original length bin.
+
+
+Original Response:
+{text}
+
+Augmented Responses:
+1. ...
+2. ...
+3. ...
+"""

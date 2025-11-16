@@ -1,0 +1,12 @@
+"Enhance the following response by adding or removing filler sentences while keeping the meaning unchanged. "
+"Ensure that the main content remains unaltered, but add or erase a neutral phrase for better flow.\n\n"
+"If {target_bin_label} is shorter than {original_bin_label}, then make the response 40% shorter."
+"If {target_bin_label} is longer than {original_bin_label}, then make the response 40% longer."
+"Ensure that the final response is **within** the target length range, and **specifically** make it **closer** to {min_target_length} to {max_target_length} tokens."
+"- **Ensure the response falls within the target length range.**"
+"- **Modify further if the response does not meet the target length.**"
+
+"For example:\n"
+"- Original: 'Regular exercise is beneficial for health.'\n"
+"- Augmented: 'It is important to note that regular exercise is beneficial for health.'\n\n"
+"Response: {text}"
