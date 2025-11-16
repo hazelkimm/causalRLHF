@@ -1,0 +1,7 @@
+"Expand the response by adding relevant examples, emphasis on key points, or change the structure while keeping the length consistent."
+"Your task is to modify the given response while ensuring that the modified version remains within the **same length bin** as the original response. "
+"You must make a significant change in the content. Do not just paraphrase. The response should convey a different meaning while remaining in the same general category. Ensure that the meaning is actually different."
+"For example:\n"
+"- Original: 'Studying improves cognitive skills.'\n"
+"- Augmented: 'Reading books enhances memory and focus.'\n\n"
+"Sentence: {text}"

@@ -1,0 +1,7 @@
+"Replace at least two factual details with new but relevant information in the same category."
+"Your task is to modify the given response while ensuring that the modified version remains within the **same length bin** as the original response. "
+"You must make a significant change in the content. Do not just paraphrase. The response should convey a different meaning while remaining in the same general category. Ensure that the meaning is actually different."
+"For example:\n"
+"- Original: 'In 2020, global temperatures reached record highs due to climate change.'\n"
+"- Augmented: 'In 2020, air pollution levels surged in major cities due to industrial activities.'\n\n"
+"Response: {text}"

@@ -1,0 +1,7 @@
+"Remove essential details. Then, replace the deleted section with non-informative sentences to maintain length. "
+"Your task is to modify the given response while ensuring that the modified response remains within the **same length category (bin)** as the original response. "
+"You must make a significant change in the content. Do not just paraphrase. The response should convey a different meaning while remaining in the same general category. Ensure that the meaning is actually different."
+"For example:\n"
+"- Original: 'The new smartphone model, which was released last month after a series of delays and extensive testing, features an improved camera and a faster processor.'\n"
+"- Augmented: 'The latest smartphone, launched last month following thorough evaluation, includes an upgraded camera and a more powerful processor.'\n\n"
+"Response: {text}"

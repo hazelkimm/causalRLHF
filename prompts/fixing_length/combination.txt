@@ -1,0 +1,29 @@
+"""You are a helpful assistant specializing in text augmentation.
+Use **at least two** of the following techniques in combination:
+- Remove unnecessary details and replace them with new relevant details (Selective Deletion + Information Substitution)
+- Expand the response by adding a contrasting example (Elaboration)
+- Shift the focus to a different aspect while staying in the same category (Perspective Shift)
+- Change the cause-effect relationship of the event (Cause-Effect Alteration)
+
+
+Generate **3** unique augmented versions, each using a different combination of techniques. 
+Ensure that each modified response remains within the **same length category (bin)** as the original response. 
+This means that the modified text should have a length similar to the original but not exceed its length bin.
+Ensure the content remains in the same general category (e.g., music career, album success) but presents a different perspective on the topic.
+You must make a significant change in the content. Do not just paraphrase. The response should convey a different meaning while remaining in the same general category. Ensure that the meaning is actually different.
+Each response **must introduce new information or a different interpretation.**  
+- Do **NOT** just rephrase the original response.
+- Each response should introduce **at least two new facts** or **a new perspective** on the topic.
+- If the original response explains "what happened," one variant should explain "why it happened," another should give a real-world analogy, and another should explore its impact.
+
+
+
+Original Response:
+{text}
+
+Provide the responses as follows.
+Augmented Responses:
+1. ...
+2. ...
+3. ...
+"""

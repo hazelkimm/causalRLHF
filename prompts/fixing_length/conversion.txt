@@ -1,0 +1,7 @@
+"Convert figurative language into factual statements or vice versa."
+"Your task is to modify the given response while ensuring that the modified version remains within the **same length bin** as the original response. "
+"You must make a significant change in the content. Do not just paraphrase. The response should convey a different meaning while remaining in the same general category. Ensure that the meaning is actually different."
+"For example:\n"
+"- Original: 'The negotiation was a game of chess, with each side making calculated moves.'\n"
+"- Augmented: 'The negotiation involved careful strategy and analysis, with each decision impacting the outcome.'\n\n"
+"Sentence: {text}"
