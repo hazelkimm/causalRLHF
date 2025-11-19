@@ -4,7 +4,7 @@
 
 Hyeonji Kim, Sujeong Oh, Sanghack Lee
 
-### [Paper](https://) | [Code](https://github.com/hazelkimm/causalRLHF)
+### [Paper](https://arxiv.org/pdf/2511.12573) | [Code](https://github.com/hazelkimm/causalRLHF)
 </div>
 
 ---
