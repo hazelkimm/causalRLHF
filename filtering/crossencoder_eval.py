@@ -9,8 +9,8 @@ from sklearn.metrics import roc_curve, precision_recall_curve
 import matplotlib.pyplot as plt
 
 # Configuration
-CONTENT_FIXED_DATA = "../model/augmentation/augmented_data_target_bin_full_content_fixed.jsonl"
-LENGTH_FIXED_DATA = "../model/augmentation/augmented_data_target_bin_length_fixed.jsonl"
+CONTENT_FIXED_DATA = "your/path/to/augmented_data_target_bin_full_content_fixed.jsonl"
+LENGTH_FIXED_DATA = "your/path/to/augmented_data_target_bin_length_fixed.jsonl"
 MODEL_PATH = "crossencoder_finetuned"
 MAX_LENGTH = 512
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
