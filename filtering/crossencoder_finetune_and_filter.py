@@ -16,8 +16,8 @@ from transformers import (
 from torch import nn
 
 # Configuration
-CONTENT_FIXED_DATA = "../model/augmentation/augmented_data_target_bin_full_content_fixed.jsonl"
-LENGTH_FIXED_DATA = "../model/augmentation/augmented_data_target_bin_length_fixed.jsonl"
+CONTENT_FIXED_DATA = "your/path/to/augmented_data_target_bin_full_content_fixed.jsonl"
+LENGTH_FIXED_DATA = "your/path/to/augmented_data_target_bin_length_fixed.jsonl"
 
 MODEL_NAME = "sentence-transformers/all-mpnet-base-v2"
 SAVE_DIR = "crossencoder_finetuned"
