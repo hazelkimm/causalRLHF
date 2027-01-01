@@ -38,22 +38,22 @@ The pipeline proceeds through a sequence of methodologically rigorous stages, ea
     <img src="figures/pipeline_overview.png" alt="pipeline" >
 </div>
 
-### 1. Data Augmentation (Implemented in the `augmentation` directory)
+### 1. Data Augmentation ([`model/augmentation`](model/augmentation))
 
 - **Objective**: To generate augmented datasets that correct for content inconsistencies and normalize response lengths, thereby producing balanced samples for downstream bias analysis.
 - **Methodology**: Employing automated correction techniques to enhance response informativeness (content correction) and applying length normalization procedures to control response length variability.
 
-### 2. Length Bias Detection and Mitigation (Implemented in the `identifying` directory)
+### 2. Length Bias Detection and Mitigation ([`model/identifying`](model/identifying))
 
 - **Objective**: To detect and verify length bias within response pairs and to generate training pairs that mitigate identified biases.
 - **Methodology**: Utilizing OpenLLaMA-based labeling to quantify length-induced preference biases, followed by the synthesis of bias-mitigating pairs that counteract length bias effects, culminating in the creation of a refined fine-tuning dataset.
 
-### 3. Evaluation (Implemented in the `rewardmodel` directory)
+### 3. Evaluation ([`eval/rewardmodel`](eval/rewardmodel))
 
 - **Objective**: To quantitatively evaluate the performance of various reward models on datasets filtered for length bias to ensure fairness and robustness.
 - **Methodology**: Applying statistical evaluation metrics, including accuracy and tie rates, on length-balanced datasets to assess model efficacy.
 
-### 4. Filtering (Implemented in the `filtering` directory)
+### 4. Filtering ([`filtering`](filtering))
 
 - **Objective**: To refine datasets by filtering response pairs based on content quality and length attributes using fine-tuned CrossEncoder models.
 - **Methodology**: Fine-tuning a CrossEncoder for binary classification tasks and applying it to filter dataset pairs, thereby improving dataset quality and reducing bias.
@@ -84,7 +84,7 @@ This module facilitates the creation of evaluation datasets and the assessment o
 - `make_dataset.py`: Processes and filters datasets based on response length criteria.
 - `lc_eval.py`: Conducts comprehensive evaluation of reward models, reporting accuracy and tie metrics.
 
-**Outputs**: Evaluation datasets and performance metrics (e.g., `lc_accuracy.jsonl`).
+`make_dataset.py` writes the input pairs to `lc_accuracy.jsonl`. `lc_eval.py` reads that file and prints accuracy and tie rates.
 
 ---
 
@@ -97,21 +97,16 @@ This module addresses dataset refinement through CrossEncoder-based filtering.
 
 ---
 
-### 4. `mitigation/ppo` — PPO-Based Bias Mitigation and Filtering
+### 4. `mitigation/ppo` — Supervised Fine-Tuning
 
-This directory implements Proximal Policy Optimization (PPO) techniques for bias mitigation.
-
-- `crossencoder_finetune_and_filter.py`: Fine-tunes CrossEncoder models and filters datasets based on length and content attributes.
-- `crossencoder_eval.py`: Provides evaluation metrics for the fine-tuned CrossEncoder.
+- [`sharegpt.py`](mitigation/ppo/sharegpt.py): Converts ShareGPT conversations to prompt–response pairs in `sharegpt.json`.
+- [`sft.py`](mitigation/ppo/sft.py): Reads those pairs for supervised fine-tuning.
 
 ---
 
-### 5. `mitigation/rewardmodel` — Reward Model Filtering and Evaluation
+### 5. `mitigation/rewardmodel` — Reward Model Fine-Tuning and Evaluation
 
-Focused on reward modeling, this module applies CrossEncoder-based filtering and evaluation.
-
-- `crossencoder_finetune_and_filter.py`: Fine-tunes CrossEncoder models and filters dataset pairs accordingly.
-- `crossencoder_eval.py`: Evaluates CrossEncoder performance post fine-tuning.
+See the [reward-model README](mitigation/rewardmodel/readme.md) for the fine-tuning scripts and the RewardBench evaluation script.
 
 ---
 
@@ -124,28 +119,19 @@ This directory contains the principal components of the length bias mitigation p
 
 ---
 
-## Output Summary
+## Run the length-controlled evaluation
 
-| File Path | Purpose and Potential Application |
-|-----------|-----------------------------------|
-| `augmentation/augmented_data_target_bin_full_content_fixed.jsonl` | Content-corrected augmented datasets; suitable for training models with enhanced response informativeness. |
-| `augmentation/augmented_data_target_bin_length_fixed.jsonl` | Length-normalized augmented datasets; effective for controlling length variation in training data. |
-| `identifying/intermediate/scored_with_flip.jsonl` | Dataset labeled with OpenLLaMA scores including flipped labels; used for bias quantification and analysis. |
-| `identifying/intermediate/length_bias_confirmed_pairs.jsonl` | Confirmed length-biased pairs; facilitates targeted bias mitigation strategies. |
-| `identifying/output/length_bias_mitigating_pairs.jsonl` | Bias-mitigating training pairs; used for fine-tuning reward models. |
-| `identifying/output/final_finetuning_data.jsonl` | Final refined dataset for bias-reduced reward model fine-tuning. |
+From the repository root, install the evaluation dependencies and prepare input pairs from [Arena Human Preference 55k](https://huggingface.co/datasets/lmarena-ai/arena-human-preference-55k):
 
----
+```sh
+python -m pip install accelerate datasets numpy pandas tiktoken torch tqdm transformers
+python eval/rewardmodel/make_dataset.py
+```
 
-## Requirements and Setup
+In [`eval/rewardmodel/lc_eval.py`](eval/rewardmodel/lc_eval.py), set `model_paths` to the available reward model checkpoints. The evaluator loads each checkpoint in float16 with automatic device placement. Run it from the same working directory so it can read the generated `lc_accuracy.jsonl`:
 
-The following Python packages are required to execute the pipeline scripts:
+```sh
+python eval/rewardmodel/lc_eval.py
+```
 
-- `transformers`
-- `torch`
-- `tiktoken`
-- `datasets`
-- `pandas`
-- `json`
-- `numpy`
-- `tqdm`
+The augmentation and training scripts use local paths for their inputs and generated files. Review those paths before running the scripts.
