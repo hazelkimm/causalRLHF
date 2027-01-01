@@ -57,26 +57,18 @@ The pipeline consists of the following sequential stages:
 
 ---
 
+To run the final filtering and generate the distribution plots, install
+`matplotlib` along with the data-processing dependencies. Run
+`python binning/length_final.py` from a working directory that contains
+`resampled_dataset.pkl` (adjust the script path if running outside the
+repository root).
+
 ## Evaluation Dataset: Length Bias Assessment
 
 ### Objective
 To construct an evaluation dataset explicitly designed to assess length bias by selecting pairs where the shorter response is preferred despite a substantial length difference.
 
-### Methodology
-- Extract pairs from the filtered dataset where the preferred response is shorter and the token-length bin difference is at least two.
-- Convert the extracted pairs into a structured JSONL format containing the fields: `question`, `response_a`, `response_b`, and `preferred_response`.
-
-### Scripts
-
-| Script                  | Description                                                                                      |
-|-------------------------|------------------------------------------------------------------------------------------------|
-| `make_eval_dataset.py`  | Extracts pairs with shorter preferred responses and a minimum bin difference of two from the filtered dataset. |
-| `parse_eval_dataset.py` | Converts the extracted pairs into a clean JSONL format with standardized fields for evaluation.  |
-
-### Evaluation Outputs
-- `final_eval_dataset.pkl`  
-- `final_eval_dataset.jsonl`  
-- `parse_eval_dataset.jsonl` (final evaluation-ready dataset)
+[`eval/rewardmodel/make_dataset.py`](../eval/rewardmodel/make_dataset.py) loads Arena Human Preference 55k and keeps pairs where the shorter response wins and the responses are at least two length bins apart. It writes `lc_accuracy.jsonl` in the current working directory for [`lc_eval.py`](../eval/rewardmodel/lc_eval.py). Follow the [evaluation instructions](../readme.md#run-the-length-controlled-evaluation) for setup and checkpoint configuration.
 
 ---
 

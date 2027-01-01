@@ -125,4 +125,8 @@ def main():
 
     # Visualize distributions
     plot_distributions(stats_df)
-    print("Distribution plots saved:
+    print("Saved token_length_distribution.png and bin_difference_distribution.png")
+
+
+if __name__ == "__main__":
+    main()
