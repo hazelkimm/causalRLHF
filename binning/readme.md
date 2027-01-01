@@ -57,6 +57,12 @@ The pipeline consists of the following sequential stages:
 
 ---
 
+To run the final filtering and generate the distribution plots, install
+`matplotlib` along with the data-processing dependencies. Run
+`python binning/length_final.py` from a working directory that contains
+`resampled_dataset.pkl` (adjust the script path if running outside the
+repository root).
+
 ## Evaluation Dataset: Length Bias Assessment
 
 ### Objective
